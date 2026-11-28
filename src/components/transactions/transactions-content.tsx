@@ -238,7 +238,12 @@ export async function TransactionsContent({ searchParams }: { searchParams: Sear
                   const isCardExpense = t.type === "expense" && t.card_id !== null;
                   const isCardPayment = t.type === "card_payment";
                   const isInstallment = isCardExpense && (t.installments_count ?? 1) > 1;
-                  const editable = !isCardExpense && !isCardPayment;
+                  const editHref =
+                    isCardExpense && t.purchase_group_id
+                      ? `/cartoes/compra/${t.purchase_group_id}/editar`
+                      : !isCardExpense && !isCardPayment
+                        ? `/lancamentos/${t.id}/editar`
+                        : null;
 
                   let details: string;
                   if (t.type === "transfer") {
@@ -281,9 +286,9 @@ export async function TransactionsContent({ searchParams }: { searchParams: Sear
 
                   return (
                     <li key={t.id} className="flex items-center">
-                      {editable ? (
+                      {editHref ? (
                         <Link
-                          href={`/lancamentos/${t.id}/editar`}
+                          href={editHref}
                           aria-label={`Editar ${t.description}`}
                           className="flex min-w-0 flex-1 items-center gap-3 p-4 transition hover:bg-gray-50 dark:hover:bg-gray-800/50"
                         >

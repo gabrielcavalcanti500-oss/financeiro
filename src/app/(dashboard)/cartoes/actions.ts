@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, parseMoney } from "@/lib/finance/money";
+import { redirect } from "next/navigation";
+import { invoiceMonthFor } from "@/lib/finance/dates";
 
 export type ActionState = { error?: string; success?: boolean };
 
@@ -37,7 +39,7 @@ function friendlyError(message: string, fallback: string): string {
   if (message.includes("ACCOUNT_NOT_FOUND")) return "Conta não encontrada.";
   if (message.includes("INVOICE_EMPTY")) return "Esta fatura não tem compras.";
   if (message.includes("INVOICE_HAS_PAYMENTS")) {
-    return "Esta compra está em uma fatura que já tem pagamento. Exclua o pagamento em Lançamentos primeiro.";
+    return "O pagamento já registrado nessa fatura ficaria maior que o novo total. Na tela do cartão, exclua ou reduza o pagamento (seção Pagamentos) e tente de novo.";
   }
   if (message.includes("PURCHASE_NOT_FOUND")) return "Compra não encontrada.";
   return fallback;
@@ -259,4 +261,61 @@ export async function updateCard(_prev: ActionState, formData: FormData): Promis
 
   revalidateAll();
   return { success: true };
+}
+/**
+ * Edita uma compra inteira (todas as parcelas). O id do grupo vem por bind na página,
+ * então o formulário continua usando a assinatura (estado, formData).
+ */
+export async function updateCardPurchase(
+  groupId: string,
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  if (!idSchema.safeParse(groupId).success) return { error: "Compra inválida." };
+
+  const parsed = purchaseSchema.safeParse({
+    card_id: text(formData, "card_id"),
+    description: text(formData, "description") ?? "",
+    date: text(formData, "date"),
+    installments: text(formData, "installments") ?? "1",
+    category_id: text(formData, "category_id"),
+    notes: text(formData, "notes"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const d = parsed.data;
+
+  if (Number.isNaN(Date.parse(d.date))) return { error: "Data inválida" };
+
+  const total = parseMoney(text(formData, "total") ?? "");
+  if (total === null || Number(total) <= 0) {
+    return { error: "Valor inválido. Use o formato 120,50" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_card_purchase", {
+    p_group_id: groupId,
+    p_card_id: d.card_id,
+    p_category_id: d.category_id ?? null,
+    p_description: d.description,
+    p_total: total, // string decimal, nunca float
+    p_installments: d.installments,
+    p_date: d.date,
+    p_notes: d.notes ?? null,
+  });
+
+  if (error) {
+    console.error("updateCardPurchase:", error.code, error.message);
+    return { error: friendlyError(error.message, "Não foi possível salvar a compra.") };
+  }
+
+  revalidateAll();
+
+  // Volta para a fatura onde a compra ficou, mesmo que a data tenha mudado de fatura.
+  const { data: card } = await supabase
+    .from("credit_cards")
+    .select("closing_day")
+    .eq("id", d.card_id)
+    .maybeSingle();
+  const inv = card ? invoiceMonthFor(d.date, card.closing_day) : null;
+  redirect(inv ? `/cartoes/${d.card_id}?ano=${inv.year}&mes=${inv.month}` : `/cartoes/${d.card_id}`);
 }

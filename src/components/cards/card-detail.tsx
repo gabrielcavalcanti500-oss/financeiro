@@ -16,6 +16,8 @@ import { InvoiceNav } from "./invoice-nav";
 import { PayInvoiceForm } from "./pay-invoice-form";
 import { PurchaseForm } from "./purchase-form";
 import { EditCardForm } from "./edit-card-form";
+import Link from "next/link";
+import { Pencil } from "lucide-react";
 
 type SearchParams = Promise<{ ano?: string; mes?: string }>;
 
@@ -249,7 +251,18 @@ export async function CardDetail({
                   </p>
                 </div>
                 <span className="shrink-0 font-semibold text-red-600">−{formatBRL(Number(t.amount))}</span>
-                {t.purchase_group_id && <DeletePurchaseButton groupId={t.purchase_group_id} />}
+                {t.purchase_group_id && (
+                  <>
+                    <Link
+                      href={`/cartoes/compra/${t.purchase_group_id}/editar`}
+                      aria-label={`Editar ${t.description}`}
+                      className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Link>
+                    <DeletePurchaseButton groupId={t.purchase_group_id} />
+                  </>
+                )}
               </li>
             ))}
           </ul>
