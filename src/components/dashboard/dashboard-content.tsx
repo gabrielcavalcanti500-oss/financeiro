@@ -19,6 +19,8 @@ import { RecentTransactions, type RecentTx } from "./recent-transactions";
 import { SummaryCard } from "./summary-card";
 import { BalanceHero } from "./balance-hero";
 import { CardsOverview, type CardOverview } from "./cards-overview";
+import { Suspense } from "react";
+import { UpcomingBills } from "./upcoming-bills";
 
 const CARD =
   "animate-fade-up rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900";
@@ -199,6 +201,12 @@ export async function DashboardContent() {
         <div className="contents lg:flex lg:flex-col lg:gap-6">
           <div className="order-2 lg:order-none">
             <CardsOverview items={cardsOverview} />
+          </div>
+
+          <div className="order-2 lg:order-none">
+            <Suspense fallback={null}>
+              <UpcomingBills />
+            </Suspense>
           </div>
 
           <section className="order-5 lg:order-none">
