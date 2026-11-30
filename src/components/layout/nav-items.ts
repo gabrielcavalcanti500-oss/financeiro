@@ -6,7 +6,7 @@ import {
   PiggyBank,
   Settings,
   Tags,
-  Wallet, CalendarClock,
+  Wallet, CalendarClock, Target,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/contas", label: "Contas", icon: Wallet, mobile: false },
   { href: "/categorias", label: "Categorias", icon: Tags, mobile: false },
   { href: "/orcamentos", label: "Orçamentos", icon: PiggyBank, mobile: false },
+  { href: "/metas", label: "Metas", icon: Target, mobile: false },
   { href: "/relatorios", label: "Relatórios", icon: BarChart3, mobile: false },
   { href: "/configuracoes", label: "Ajustes", icon: Settings, mobile: true },
 ];

@@ -1,0 +1,130 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Check, Target, Trash2 } from "lucide-react";
+import { addGoalContribution, deleteGoal } from "@/app/(dashboard)/metas/actions";
+import { formatBRL } from "@/lib/finance/money";
+
+type Props = {
+    id: string;
+    name: string;
+    target: number;
+    saved: number;
+    deadlineLabel: string | null;
+    hint: string | null;
+    overdue: boolean;
+};
+
+export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue }: Props) {
+    const [amount, setAmount] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [pending, startTransition] = useTransition();
+
+    // Comparações em centavos, para não depender de ponto flutuante.
+    const targetCents = Math.round(target * 100);
+    const savedCents = Math.round(saved * 100);
+    const percent = targetCents > 0 ? (savedCents / targetCents) * 100 : 0;
+    const done = savedCents >= targetCents;
+    const remaining = Math.max(targetCents - savedCents, 0) / 100;
+
+    function submit(kind: "deposit" | "withdraw") {
+        setError(null);
+        startTransition(async () => {
+            const result = await addGoalContribution(id, amount, kind);
+            if (result.error) {
+                setError(result.error);
+                return;
+            }
+            setAmount("");
+        });
+    }
+
+    function remove() {
+        if (
+            !window.confirm(
+                `Excluir a meta "${name}"?\n\nNenhum dinheiro sai das suas contas: só deixa de ser reservado.`
+            )
+        ) {
+            return;
+        }
+        startTransition(async () => {
+            const result = await deleteGoal(id);
+            if (result.error) window.alert(result.error);
+        });
+    }
+
+    return (
+        <li className="animate-fade-up rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="flex items-start gap-3">
+                <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${done
+                        ? "bg-green-600 text-white"
+                        : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                        }`}
+                >
+                    {done ? <Check className="h-5 w-5" /> : <Target className="h-5 w-5" />}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{name}</p>
+                    <p className="text-xs text-gray-500">
+                        {done ? "Meta concluída!" : `Faltam ${formatBRL(remaining)}`}
+                        {deadlineLabel && <span className="capitalize"> · até {deadlineLabel}</span>}
+                    </p>
+                </div>
+
+                <button
+                    onClick={remove}
+                    disabled={pending}
+                    aria-label={`Excluir ${name}`}
+                    className="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950"
+                >
+                    <Trash2 className="h-4 w-4" />
+                </button>
+            </div>
+
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                <div
+                    className={`h-full rounded-full transition-all ${done ? "bg-green-600" : "bg-green-500"}`}
+                    style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
+                />
+            </div>
+            <div className="mt-1.5 flex justify-between text-xs">
+                <span className="font-semibold tabular-nums">{formatBRL(saved)}</span>
+                <span className="text-gray-500">
+                    {Math.min(Math.floor(percent), 100)}% de {formatBRL(target)}
+                </span>
+            </div>
+
+            {overdue && <p className="mt-2 text-xs font-medium text-red-600">O prazo desta meta já passou.</p>}
+            {!done && hint && <p className="mt-2 text-xs text-gray-500">{hint}</p>}
+
+            <div className="mt-4 flex items-center gap-2">
+                <input
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,]/g, ""))}
+                    inputMode="decimal"
+                    placeholder="Valor"
+                    aria-label={`Valor para ${name}`}
+                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
+                />
+                <button
+                    onClick={() => submit("deposit")}
+                    disabled={pending || amount === ""}
+                    className="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+                >
+                    Guardar
+                </button>
+                <button
+                    onClick={() => submit("withdraw")}
+                    disabled={pending || amount === "" || savedCents === 0}
+                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold transition hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                >
+                    Retirar
+                </button>
+            </div>
+
+            {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+        </li>
+    );
+}
