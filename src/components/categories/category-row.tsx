@@ -3,8 +3,14 @@
 import { useState, useTransition } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { deleteCategory, updateCategory } from "@/app/(dashboard)/categorias/actions";
+import { ColorPicker } from "@/components/ui/color-picker";
+import { categoryIcon } from "@/lib/finance/category-icons";
+import { inputClass } from "@/lib/ui/form-styles";
 
 type Props = { id: string; name: string; color: string };
+
+const iconButton =
+  "rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-800";
 
 export function CategoryRow({ id, name, color }: Props) {
   const [editing, setEditing] = useState(false);
@@ -51,40 +57,64 @@ export function CategoryRow({ id, name, color }: Props) {
     });
   }
 
-  const iconButton =
-    "rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-800";
-
   if (editing) {
+    const EditIcon = categoryIcon(draftName);
     return (
-      <li className="p-3">
-        <div className="flex items-center gap-2">
-          <input
-            type="color"
-            value={draftColor}
-            onChange={(e) => setDraftColor(e.target.value)}
-            className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white p-1 dark:border-gray-700 dark:bg-gray-950"
-          />
+      <li className="p-4">
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: `${draftColor}26`, color: draftColor }}
+          >
+            <EditIcon className="h-5 w-5" />
+          </span>
           <input
             value={draftName}
             onChange={(e) => setDraftName(e.target.value)}
             maxLength={40}
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
+            aria-label="Nome da categoria"
+            className={`${inputClass} mt-0 min-w-0 flex-1`}
           />
-          <button onClick={save} disabled={pending} aria-label="Salvar" className={`${iconButton} hover:text-green-600`}>
+        </div>
+
+        <div className="mt-3">
+          <ColorPicker value={draftColor} onChange={setDraftColor} />
+        </div>
+
+        {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+
+        <div className="mt-4 flex gap-2">
+          <button
+            onClick={save}
+            disabled={pending}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60 sm:flex-none"
+          >
             <Check className="h-4 w-4" />
+            {pending ? "Salvando..." : "Salvar"}
           </button>
-          <button onClick={cancel} disabled={pending} aria-label="Cancelar" className={iconButton}>
+          <button
+            onClick={cancel}
+            disabled={pending}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-medium transition hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800 sm:flex-none"
+          >
             <X className="h-4 w-4" />
+            Cancelar
           </button>
         </div>
-        {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
       </li>
     );
   }
 
+  const Icon = categoryIcon(name);
+
   return (
     <li className="flex items-center gap-3 p-3">
-      <span className="h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+      <span
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+        style={{ backgroundColor: `${color}26`, color }}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
       <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
       <button onClick={startEdit} disabled={pending} aria-label={`Editar ${name}`} className={iconButton}>
         <Pencil className="h-4 w-4" />

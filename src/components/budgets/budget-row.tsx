@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { saveBudget } from "@/app/(dashboard)/orcamentos/actions";
+import { categoryIcon } from "@/lib/finance/category-icons";
 import { formatBRL } from "@/lib/finance/money";
 
 type Props = {
@@ -29,6 +30,7 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
 
   const barColor = exceeded ? "bg-red-500" : warning ? "bg-amber-500" : "bg-green-500";
   const remainingCents = budgetCents - spentCents;
+  const Icon = categoryIcon(name);
 
   function save() {
     setError(null);
@@ -39,12 +41,20 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
   }
 
   return (
-    <li className="p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+    <li
+      className={`rounded-3xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${exceeded ? "border-red-300 dark:border-red-900" : "border-gray-200/80 dark:border-gray-800"
+        }`}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          style={{ backgroundColor: `${color}26`, color }}
+        >
+          <Icon className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <span className="text-sm text-gray-500">R$</span>
           <input
             value={value}
@@ -57,24 +67,24 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
             inputMode="decimal"
             placeholder="Sem limite"
             aria-label={`Orçamento de ${name}`}
-            className="w-28 rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950"
+            className="w-28 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-right text-sm outline-none transition focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-600/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950"
           />
         </div>
       </div>
 
       {hasBudget ? (
-        <div className="mt-3">
-          <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+        <div className="mt-4">
+          <div className="h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
             <div
               className={`h-full rounded-full transition-all ${barColor}`}
               style={{ width: `${Math.min(percent, 100)}%` }}
             />
           </div>
-          <div className="mt-1 flex justify-between text-xs">
+          <div className="mt-1.5 flex justify-between text-xs">
             <span className="text-gray-500">
               Gasto {formatBRL(spent)} ({percent.toFixed(0)}%)
             </span>
-            <span className={exceeded ? "font-medium text-red-600" : "text-gray-500"}>
+            <span className={exceeded ? "font-semibold text-red-600" : "text-gray-500"}>
               {exceeded
                 ? `Estourou em ${formatBRL(Math.abs(remainingCents) / 100)}`
                 : `Restam ${formatBRL(remainingCents / 100)}`}
@@ -83,7 +93,7 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
         </div>
       ) : (
         spentCents > 0 && (
-          <p className="mt-2 text-xs text-gray-500">Gasto no mês: {formatBRL(spent)} (sem limite definido)</p>
+          <p className="mt-3 text-xs text-gray-500">Gasto no mês: {formatBRL(spent)} (sem limite definido)</p>
         )
       )}
 

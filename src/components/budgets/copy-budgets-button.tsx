@@ -23,16 +23,16 @@ export function CopyBudgetsButton({ year, month }: { year: number; month: number
   }
 
   return (
-    <div className="flex flex-col items-start gap-1 sm:items-end">
+    <div>
       <button
         onClick={handleClick}
         disabled={pending}
-        className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium transition hover:bg-gray-100 active:scale-[0.99] disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:w-auto"
       >
         <Copy className="h-4 w-4" />
         {pending ? "Copiando..." : "Copiar do mês anterior"}
       </button>
-      {message && <p className="text-xs text-gray-500">{message}</p>}
+      {message && <p className="mt-2 text-xs text-gray-500">{message}</p>}
     </div>
   );
 }
