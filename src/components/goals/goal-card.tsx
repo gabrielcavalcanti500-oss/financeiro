@@ -15,6 +15,8 @@ type Props = {
     overdue: boolean;
 };
 
+const QUICK_AMOUNTS = [50, 100, 200, 500];
+
 export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue }: Props) {
     const [amount, setAmount] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -54,12 +56,13 @@ export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue
     }
 
     return (
-        <li className="animate-fade-up rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <li
+            className={`animate-fade-up rounded-3xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${done ? "border-green-500/60" : "border-gray-200/80 dark:border-gray-800"
+                }`}
+        >
             <div className="flex items-start gap-3">
                 <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${done
-                        ? "bg-green-600 text-white"
-                        : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${done ? "bg-green-600 text-white" : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
                         }`}
                 >
                     {done ? <Check className="h-5 w-5" /> : <Target className="h-5 w-5" />}
@@ -83,42 +86,56 @@ export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue
                 </button>
             </div>
 
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+            <div className="mt-4 flex items-end justify-between gap-2">
+                <p className="text-2xl font-bold tracking-tight tabular-nums">{formatBRL(saved)}</p>
+                <p className="pb-0.5 text-xs text-gray-500">
+                    {Math.min(Math.floor(percent), 100)}% de {formatBRL(target)}
+                </p>
+            </div>
+
+            <div className="mt-2 h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                 <div
                     className={`h-full rounded-full transition-all ${done ? "bg-green-600" : "bg-green-500"}`}
                     style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
                 />
             </div>
-            <div className="mt-1.5 flex justify-between text-xs">
-                <span className="font-semibold tabular-nums">{formatBRL(saved)}</span>
-                <span className="text-gray-500">
-                    {Math.min(Math.floor(percent), 100)}% de {formatBRL(target)}
-                </span>
-            </div>
 
             {overdue && <p className="mt-2 text-xs font-medium text-red-600">O prazo desta meta já passou.</p>}
             {!done && hint && <p className="mt-2 text-xs text-gray-500">{hint}</p>}
 
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-4 flex flex-wrap gap-1.5">
+                {QUICK_AMOUNTS.map((n) => (
+                    <button
+                        key={n}
+                        type="button"
+                        onClick={() => setAmount(String(n))}
+                        className="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 transition hover:bg-gray-100 active:scale-95 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                    >
+                        +{n}
+                    </button>
+                ))}
+            </div>
+
+            <div className="mt-2 flex items-center gap-2">
                 <input
                     value={amount}
                     onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,]/g, ""))}
                     inputMode="decimal"
                     placeholder="Valor"
                     aria-label={`Valor para ${name}`}
-                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
+                    className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
                 />
                 <button
                     onClick={() => submit("deposit")}
                     disabled={pending || amount === ""}
-                    className="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+                    className="rounded-xl bg-green-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-95 disabled:opacity-50"
                 >
                     Guardar
                 </button>
                 <button
                     onClick={() => submit("withdraw")}
                     disabled={pending || amount === "" || savedCents === 0}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold transition hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                    className="rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm font-semibold transition hover:bg-gray-100 active:scale-95 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
                 >
                     Retirar
                 </button>

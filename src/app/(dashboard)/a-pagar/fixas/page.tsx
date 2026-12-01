@@ -16,7 +16,7 @@ export default function ContasFixasPage() {
                 </Link>
                 <h1 className="text-xl font-bold sm:text-2xl">Contas fixas</h1>
             </div>
-            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />}>
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-gray-200 dark:bg-gray-800" />}>
                 <RecurringContent />
             </Suspense>
         </div>

@@ -3,15 +3,12 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createRecurring, type ActionState } from "@/app/(dashboard)/a-pagar/actions";
+import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
 
 type Option = { id: string; name: string };
 type Category = { id: string; name: string; type: "income" | "expense" };
 
 const initialState: ActionState = {};
-
-const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950";
-const labelClass = "text-sm font-medium text-gray-700 dark:text-gray-300";
 
 function Segmented<T extends string>({
     value,
@@ -23,13 +20,16 @@ function Segmented<T extends string>({
     options: { value: T; label: string; active: string }[];
 }) {
     return (
-        <div className="grid gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+        <div
+            className="grid gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-gray-800"
+            style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+        >
             {options.map((o) => (
                 <button
                     key={o.value}
                     type="button"
                     onClick={() => onChange(o.value)}
-                    className={`rounded-lg px-2 py-2 text-sm font-medium transition ${value === o.value ? o.active : "text-gray-600 dark:text-gray-400"
+                    className={`rounded-xl px-2 py-2.5 text-sm font-semibold transition ${value === o.value ? o.active : "text-gray-600 dark:text-gray-400"
                         }`}
                 >
                     {o.label}
@@ -63,16 +63,11 @@ export function RecurringForm({
     const categoryList = categories.filter((c) => c.type === type);
 
     return (
-        <form
-            ref={formRef}
-            action={formAction}
-            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
-        >
-            <h2 className="font-semibold">Nova conta fixa</h2>
+        <form ref={formRef} action={formAction}>
             <input type="hidden" name="type" value={type} />
             <input type="hidden" name="pay_with" value={useCard ? "card" : "account"} />
 
-            <div className="mt-4 space-y-3">
+            <div className="space-y-3">
                 <Segmented
                     value={type}
                     onChange={(v) => {
@@ -176,11 +171,11 @@ export function RecurringForm({
             {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
             {state.success && <p className="mt-3 text-sm text-green-600">Conta fixa criada!</p>}
 
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                     type="submit"
                     disabled={pending || (type === "expense" && payWith === "account" && accounts.length === 0)}
-                    className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
+                    className={primaryButton}
                 >
                     {pending ? "Salvando..." : "Criar conta fixa"}
                 </button>

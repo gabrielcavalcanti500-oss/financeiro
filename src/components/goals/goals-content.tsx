@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import { Plus, Target } from "lucide-react";
+import { Collapsible } from "@/components/ui/collapsible";
 import { currentYearMonth, shortMonthLabel } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
 import { createClient } from "@/lib/supabase/server";
@@ -76,36 +78,38 @@ export async function GoalsContent() {
     });
 
     return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-3 divide-x divide-gray-100 rounded-2xl border border-gray-200/80 bg-white py-3 text-center shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">Saldo total</p>
-                    <p className="mt-0.5 truncate text-sm font-bold tabular-nums sm:text-base">{formatBRL(totalBalance)}</p>
-                </div>
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">Reservado em metas</p>
-                    <p className="mt-0.5 truncate text-sm font-bold tabular-nums text-green-600 dark:text-green-400 sm:text-base">
-                        {formatBRL(totalSaved)}
-                    </p>
-                </div>
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">Livre</p>
-                    <p className={`mt-0.5 truncate text-sm font-bold tabular-nums sm:text-base ${free < 0 ? "text-red-600" : ""}`}>
-                        {formatBRL(free)}
-                    </p>
-                </div>
-            </div>
+        <div className="space-y-5">
+            <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-green-600 via-green-600 to-emerald-700 p-5 text-white shadow-lg shadow-green-900/10 dark:from-green-700 dark:via-green-800 dark:to-gray-900">
+                <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+                <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
 
-            <p className="-mt-3 px-1 text-xs text-gray-500">
+                <p className="relative text-sm font-medium text-green-100">Reservado em metas</p>
+                <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(totalSaved)}</p>
+
+                <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-medium">
+                    <span className="rounded-full bg-black/15 px-3 py-1.5">Saldo total {formatBRL(totalBalance)}</span>
+                    <span className={`rounded-full px-3 py-1.5 ${free < 0 ? "bg-red-500" : "bg-black/15"}`}>
+                        Livre {formatBRL(free)}
+                    </span>
+                </div>
+            </section>
+
+            <p className="px-1 text-xs text-gray-500">
                 Reservar não tira dinheiro das contas: serve para você não gastar o que já tem destino.
             </p>
 
-            <GoalForm currentMonth={`${year}-${String(month).padStart(2, "0")}`} />
+            <Collapsible icon={Plus} title="Nova meta" defaultOpen={goals.length === 0}>
+                <GoalForm currentMonth={`${year}-${String(month).padStart(2, "0")}`} />
+            </Collapsible>
 
             {goals.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
-                    Nenhuma meta ainda. Crie a primeira acima.
-                </p>
+                <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                        <Target className="h-6 w-6" />
+                    </span>
+                    <p className="mt-3 font-semibold">Nenhuma meta ainda</p>
+                    <p className="mt-1 text-sm text-gray-500">Reserva de emergência, viagem, celular novo: crie a primeira acima.</p>
+                </div>
             ) : (
                 <ul className="grid gap-4 md:grid-cols-2">{cards}</ul>
             )}

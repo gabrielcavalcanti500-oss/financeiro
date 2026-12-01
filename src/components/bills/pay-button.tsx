@@ -6,6 +6,7 @@ import { setTransactionPaid } from "@/app/(dashboard)/a-pagar/actions";
 
 export function PayButton({ id, type }: { id: string; type: "income" | "expense" }) {
     const [pending, startTransition] = useTransition();
+    const label = type === "income" ? "Receber" : "Pagar";
 
     function handleClick() {
         startTransition(async () => {
@@ -18,10 +19,11 @@ export function PayButton({ id, type }: { id: string; type: "income" | "expense"
         <button
             onClick={handleClick}
             disabled={pending}
-            className="flex shrink-0 items-center gap-1 rounded-lg border border-green-600/40 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-60 dark:text-green-400 dark:hover:bg-green-950"
+            aria-label={label}
+            className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 text-xs font-semibold text-white transition hover:bg-green-700 active:scale-95 disabled:opacity-60 sm:px-4"
         >
-            <Check className="h-3.5 w-3.5" />
-            {pending ? "..." : type === "income" ? "Receber" : "Pagar"}
+            <Check className="h-4 w-4" strokeWidth={2.5} />
+            <span className="hidden sm:inline">{pending ? "..." : label}</span>
         </button>
     );
 }

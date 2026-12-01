@@ -25,7 +25,7 @@ export function BillRow({ bill, today }: { bill: Bill; today: string }) {
     return (
         <li className="flex items-center gap-3 p-4">
             <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                 style={{ backgroundColor: `${color}26`, color }}
             >
                 <Icon className="h-5 w-5" />

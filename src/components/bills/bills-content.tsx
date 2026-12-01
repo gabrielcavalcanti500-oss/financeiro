@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ChevronRight, CreditCard } from "lucide-react";
+import { CalendarCheck, ChevronRight, CreditCard } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
     addDaysISO,
@@ -27,7 +27,7 @@ type InvoiceItem = {
 type Item = { date: string; bill?: Bill; invoice?: InvoiceItem };
 
 const LIST =
-    "divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
+    "divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
 
 function InvoiceRow({ inv, today }: { inv: InvoiceItem; today: string }) {
     const due = dueText(daysBetweenISO(today, inv.dueISO), "expense");
@@ -37,7 +37,7 @@ function InvoiceRow({ inv, today }: { inv: InvoiceItem; today: string }) {
                 href={`/cartoes/${inv.cardId}?ano=${inv.year}&mes=${inv.month}`}
                 className="flex items-center gap-3 p-4 transition hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
                     <CreditCard className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -153,41 +153,55 @@ export async function BillsContent() {
         { title: "Depois", list: later },
     ];
 
+    const hasOverdue = overduePay > 0;
+
     return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-3 divide-x divide-gray-100 rounded-2xl border border-gray-200/80 bg-white py-3 text-center shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">Atrasadas</p>
-                    <p className={`mt-0.5 truncate text-sm font-bold tabular-nums sm:text-base ${overduePay > 0 ? "text-red-600" : ""}`}>
-                        {formatBRL(overduePay)}
-                    </p>
+        <div className="space-y-5">
+            <section
+                className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${hasOverdue
+                    ? "bg-linear-to-br from-red-600 to-rose-700"
+                    : "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
+                    }`}
+            >
+                <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+                <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
+
+                <p className="relative text-sm font-medium text-white/80">A pagar nos próximos 30 dias</p>
+                <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(next30Pay)}</p>
+
+                <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-medium">
+                    {hasOverdue && (
+                        <span className="rounded-full bg-black/25 px-3 py-1.5">Atrasadas {formatBRL(overduePay)}</span>
+                    )}
+                    <span className="rounded-full bg-black/15 px-3 py-1.5">A receber {formatBRL(next30Receive)}</span>
                 </div>
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">A pagar (30 dias)</p>
-                    <p className="mt-0.5 truncate text-sm font-bold tabular-nums sm:text-base">{formatBRL(next30Pay)}</p>
-                </div>
-                <div className="min-w-0 px-2">
-                    <p className="text-xs text-gray-500">A receber (30 dias)</p>
-                    <p className="mt-0.5 truncate text-sm font-bold tabular-nums text-green-600 dark:text-green-400 sm:text-base">
-                        {formatBRL(next30Receive)}
-                    </p>
-                </div>
-            </div>
+            </section>
 
             {items.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700">
-                    Nada a pagar ou receber por enquanto.{" "}
-                    <Link href="/a-pagar/fixas" className="font-medium text-green-600 hover:underline">
-                        Cadastrar uma conta fixa
-                    </Link>
+                <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                        <CalendarCheck className="h-6 w-6" />
+                    </span>
+                    <p className="mt-3 font-semibold">Tudo em dia</p>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Nada a pagar ou receber por enquanto.{" "}
+                        <Link href="/a-pagar/fixas" className="font-medium text-green-600 hover:underline">
+                            Cadastrar uma conta fixa
+                        </Link>
+                    </p>
                 </div>
             ) : (
                 sections
                     .filter((s) => s.list.length > 0)
                     .map((s) => (
                         <section key={s.title}>
-                            <h2 className={`px-1 text-xs font-semibold uppercase tracking-wide ${s.tone ?? "text-gray-500"}`}>
+                            <h2
+                                className={`flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide ${s.tone ?? "text-gray-500"}`}
+                            >
                                 {s.title}
+                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium normal-case text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                                    {s.list.length}
+                                </span>
                             </h2>
                             <ul className={`mt-2 ${LIST}`}>{s.list.map(renderItem)}</ul>
                         </section>
