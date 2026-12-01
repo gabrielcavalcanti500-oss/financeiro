@@ -2,14 +2,11 @@
 
 import { useActionState } from "react";
 import { payInvoice, type ActionState } from "@/app/(dashboard)/cartoes/actions";
+import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
 
 type Account = { id: string; name: string };
 
 const initialState: ActionState = {};
-
-const inputClass =
-  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950";
-const labelClass = "text-sm font-medium text-gray-700 dark:text-gray-300";
 
 export function PayInvoiceForm({
   cardId,
@@ -33,13 +30,12 @@ export function PayInvoiceForm({
   }
 
   return (
-    <form action={formAction} className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
-      <h3 className="text-sm font-semibold">Pagar esta fatura</h3>
+    <form action={formAction}>
       <input type="hidden" name="card_id" value={cardId} />
       <input type="hidden" name="year" value={year} />
       <input type="hidden" name="month" value={month} />
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className={labelClass}>Pagar com a conta</label>
           <select name="account_id" required defaultValue="" className={inputClass}>
@@ -74,11 +70,7 @@ export function PayInvoiceForm({
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
       {state.success && <p className="mt-3 text-sm text-green-600">Pagamento registrado!</p>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-3 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
         {pending ? "Registrando..." : "Registrar pagamento"}
       </button>
     </form>

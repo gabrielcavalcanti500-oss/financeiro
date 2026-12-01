@@ -1,6 +1,10 @@
 import { connection } from "next/server";
+import { Archive, Plus, Wallet } from "lucide-react";
+import { Collapsible } from "@/components/ui/collapsible";
+import { formatBRL, sumMoney } from "@/lib/finance/money";
 import { createClient } from "@/lib/supabase/server";
 import { AccountRow } from "./account-row";
+import { NewAccountForm } from "./new-account-form";
 
 type AccountData = {
   id: string;
@@ -10,8 +14,7 @@ type AccountData = {
   is_archived: boolean;
 };
 
-const LIST =
-  "divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
+const GRID = "grid gap-4 md:grid-cols-2";
 
 export async function AccountList() {
   await connection();
@@ -40,14 +43,7 @@ export async function AccountList() {
   const accounts = (accountsRes.data ?? []) as AccountData[];
   const active = accounts.filter((a) => !a.is_archived);
   const archived = accounts.filter((a) => a.is_archived);
-
-  if (accounts.length === 0) {
-    return (
-      <p className="rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
-        Nenhuma conta cadastrada ainda.
-      </p>
-    );
-  }
+  const total = sumMoney(active.map((a) => balanceById.get(a.id) ?? 0));
 
   const renderRow = (a: AccountData) => (
     <AccountRow
@@ -62,22 +58,39 @@ export async function AccountList() {
   );
 
   return (
-    <div className="space-y-6">
-      {active.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
-          Nenhuma conta ativa.
-        </p>
-      ) : (
-        <ul className={LIST}>{active.map(renderRow)}</ul>
+    <div className="space-y-5">
+      {active.length > 0 && (
+        <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-green-600 via-green-600 to-emerald-700 p-5 text-white shadow-lg shadow-green-900/10 dark:from-green-700 dark:via-green-800 dark:to-gray-900">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-20 right-12 h-44 w-44 rounded-full bg-white/5" />
+          <p className="relative text-sm font-medium text-green-100">Saldo total</p>
+          <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(total)}</p>
+          <p className="relative mt-3 text-xs text-green-100">
+            {active.length} {active.length === 1 ? "conta ativa" : "contas ativas"}
+          </p>
+        </section>
       )}
 
+      {accounts.length === 0 && (
+        <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+            <Wallet className="h-6 w-6" />
+          </span>
+          <p className="mt-3 font-semibold">Nenhuma conta ainda</p>
+          <p className="mt-1 text-sm text-gray-500">Cadastre a primeira abaixo para começar a lançar.</p>
+        </div>
+      )}
+
+      {active.length > 0 && <ul className={GRID}>{active.map(renderRow)}</ul>}
+
+      <Collapsible icon={Plus} title="Adicionar conta" defaultOpen={accounts.length === 0}>
+        <NewAccountForm />
+      </Collapsible>
+
       {archived.length > 0 && (
-        <details className="group">
-          <summary className="cursor-pointer text-sm font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
-            Contas arquivadas ({archived.length})
-          </summary>
-          <ul className={`${LIST} mt-3`}>{archived.map(renderRow)}</ul>
-        </details>
+        <Collapsible icon={Archive} title={`Contas arquivadas (${archived.length})`}>
+          <ul className={GRID}>{archived.map(renderRow)}</ul>
+        </Collapsible>
       )}
     </div>
   );

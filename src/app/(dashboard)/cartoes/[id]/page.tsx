@@ -14,7 +14,7 @@ export default function CartaoPage({
   searchParams: Promise<{ ano?: string; mes?: string }>;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center gap-3">
         <Link
           href="/cartoes"
@@ -23,10 +23,10 @@ export default function CartaoPage({
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="text-2xl font-bold">Cartão</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Cartão</h1>
       </div>
 
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-gray-200 dark:bg-gray-800" />}>
         <CardDetail params={params} searchParams={searchParams} />
       </Suspense>
     </div>

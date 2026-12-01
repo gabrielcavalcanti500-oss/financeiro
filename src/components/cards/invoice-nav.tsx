@@ -7,14 +7,17 @@ export function InvoiceNav({ cardId, year, month }: { cardId: string; year: numb
   const next = shiftMonth(year, month, 1);
 
   const arrow =
-    "flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800";
+    "flex h-10 w-10 items-center justify-center rounded-xl text-gray-600 transition hover:bg-gray-100 active:scale-95 dark:text-gray-300 dark:hover:bg-gray-800";
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
       <Link href={`/cartoes/${cardId}?ano=${prev.year}&mes=${prev.month}`} className={arrow} aria-label="Fatura anterior">
         <ChevronLeft className="h-5 w-5" />
       </Link>
-      <span className="min-w-44 text-center font-semibold">Fatura de {monthLabel(year, month)}</span>
+      <div className="text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Fatura</p>
+        <p className="font-semibold">{monthLabel(year, month)}</p>
+      </div>
       <Link href={`/cartoes/${cardId}?ano=${next.year}&mes=${next.month}`} className={arrow} aria-label="Próxima fatura">
         <ChevronRight className="h-5 w-5" />
       </Link>
