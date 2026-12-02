@@ -1,14 +1,12 @@
-import { ArrowDownCircle, ArrowUpCircle, Scale, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import { WealthArea, type WealthPoint } from "@/components/charts/wealth-area";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { shortMonthLabel } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
+import { panelClass } from "@/lib/ui/form-styles";
 
 export type YearRow = { month: number; income: number; expense: number; balance: number };
-
-const CARD =
-  "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900";
 
 export function AnnualReport({
   year,
@@ -24,6 +22,7 @@ export function AnnualReport({
   const totalExpense = sumMoney(rows.map((r) => r.expense));
   const result = sumMoney([totalIncome, -totalExpense]);
   const endingBalance = rows.find((r) => r.month === lastMonthShown)?.balance ?? 0;
+  const positive = result >= 0;
 
   const bars: MonthlyPoint[] = rows.map((r) => ({
     label: shortMonthLabel(year, r.month),
@@ -37,28 +36,36 @@ export function AnnualReport({
     .map((r) => ({ label: shortMonthLabel(year, r.month), saldo: r.balance }));
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard title="Receitas no ano" value={formatBRL(totalIncome)} icon={ArrowUpCircle} tone="income" />
-        <SummaryCard title="Despesas no ano" value={formatBRL(totalExpense)} icon={ArrowDownCircle} tone="expense" />
-        <SummaryCard
-          title="Resultado do ano"
-          value={formatBRL(result)}
-          icon={Scale}
-          tone={result >= 0 ? "income" : "expense"}
-        />
-        <SummaryCard title="Saldo total no fim do período" value={formatBRL(endingBalance)} icon={Wallet} />
+    <div className="space-y-5">
+      <section
+        className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${positive
+          ? "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
+          : "bg-linear-to-br from-red-600 to-rose-700"
+          }`}
+      >
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
+        <p className="relative text-sm font-medium text-white/80">Resultado de {year}</p>
+        <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(result)}</p>
+        <p className="relative mt-3 inline-block rounded-full bg-black/15 px-3 py-1.5 text-xs font-medium">
+          Saldo total no fim do período {formatBRL(endingBalance)}
+        </p>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <SummaryCard title="Receitas no ano" value={formatBRL(totalIncome)} icon={ArrowUpRight} tone="income" />
+        <SummaryCard title="Despesas no ano" value={formatBRL(totalExpense)} icon={ArrowDownRight} tone="expense" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className={CARD}>
+        <section className={panelClass}>
           <h2 className="font-semibold">Receitas x despesas por mês</h2>
           <div className="mt-3">
             <MonthlyBars data={bars} />
           </div>
         </section>
 
-        <section className={CARD}>
+        <section className={panelClass}>
           <h2 className="font-semibold">Evolução do saldo total</h2>
           <div className="mt-3">
             <WealthArea data={wealth} />
@@ -67,8 +74,8 @@ export function AnnualReport({
       </div>
 
       <section>
-        <h2 className="text-lg font-semibold">Mês a mês</h2>
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Mês a mês</h2>
+        <div className="mt-2 overflow-x-auto rounded-3xl border border-gray-200/80 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left text-xs text-gray-500 dark:border-gray-800">
@@ -86,16 +93,15 @@ export function AnnualReport({
                 return (
                   <tr key={r.month} className={future ? "text-gray-400" : ""}>
                     <td className="p-3 font-medium capitalize">{shortMonthLabel(year, r.month)}</td>
-                    <td className="p-3 text-right">{formatBRL(r.income)}</td>
-                    <td className="p-3 text-right">{formatBRL(r.expense)}</td>
+                    <td className="p-3 text-right tabular-nums">{formatBRL(r.income)}</td>
+                    <td className="p-3 text-right tabular-nums">{formatBRL(r.expense)}</td>
                     <td
-                      className={`p-3 text-right font-medium ${
-                        future ? "" : monthResult < 0 ? "text-red-600" : "text-green-600"
-                      }`}
+                      className={`p-3 text-right font-medium tabular-nums ${future ? "" : monthResult < 0 ? "text-red-600" : "text-green-600"
+                        }`}
                     >
                       {formatBRL(monthResult)}
                     </td>
-                    <td className="p-3 text-right">{future ? "—" : formatBRL(r.balance)}</td>
+                    <td className="p-3 text-right tabular-nums">{future ? "—" : formatBRL(r.balance)}</td>
                   </tr>
                 );
               })}

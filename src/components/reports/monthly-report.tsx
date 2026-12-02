@@ -1,8 +1,10 @@
-import { ArrowDownCircle, ArrowUpCircle, Scale } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { ExpensesDonut, type DonutItem } from "@/components/charts/expenses-donut";
 import { SummaryCard } from "@/components/dashboard/summary-card";
+import { categoryIcon } from "@/lib/finance/category-icons";
 import { formatDateBR } from "@/lib/finance/dates";
 import { formatBRL, percentChange, sumMoney } from "@/lib/finance/money";
+import { panelClass } from "@/lib/ui/form-styles";
 
 export type CategoryTotal = { name: string; color: string; value: number };
 export type TopExpense = {
@@ -27,29 +29,30 @@ function Variation({
   current,
   previous,
   goodWhenUp,
+  onDark = false,
 }: {
   current: number;
   previous: number;
   goodWhenUp: boolean;
+  onDark?: boolean;
 }) {
+  const muted = onDark ? "text-white/70" : "text-gray-500";
   const change = percentChange(current, previous);
   if (change === null) {
-    return <p className="mt-1 text-xs text-gray-500">Sem base de comparação no mês anterior</p>;
+    return <p className={`mt-1 text-xs ${muted}`}>Sem comparação com o mês anterior</p>;
   }
   if (Math.round(change) === 0) {
-    return <p className="mt-1 text-xs text-gray-500">Igual ao mês anterior</p>;
+    return <p className={`mt-1 text-xs ${muted}`}>Igual ao mês anterior</p>;
   }
   const up = change > 0;
   const good = up === goodWhenUp;
+  const color = onDark ? "text-white" : good ? "text-green-600" : "text-red-600";
   return (
-    <p className={`mt-1 text-xs font-medium ${good ? "text-green-600" : "text-red-600"}`}>
+    <p className={`mt-1 text-xs font-medium ${color}`}>
       {up ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% vs mês anterior
     </p>
   );
 }
-
-const CARD =
-  "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900";
 
 export function MonthlyReport({
   income,
@@ -63,35 +66,44 @@ export function MonthlyReport({
   const result = sumMoney([income, -expense]);
   const prevResult = sumMoney([prevIncome, -prevExpense]);
   const incomeTotalCents = incomeCategories.reduce((acc, c) => acc + Math.round(c.value * 100), 0);
+  const positive = result >= 0;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div className="space-y-5">
+      <section
+        className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${positive
+          ? "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
+          : "bg-linear-to-br from-red-600 to-rose-700"
+          }`}
+      >
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
+        <p className="relative text-sm font-medium text-white/80">Resultado do mês</p>
+        <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(result)}</p>
+        <div className="relative">
+          <Variation current={result} previous={prevResult} goodWhenUp onDark />
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <SummaryCard
           title="Receitas"
           value={formatBRL(income)}
-          icon={ArrowUpCircle}
+          icon={ArrowUpRight}
           tone="income"
           footer={<Variation current={income} previous={prevIncome} goodWhenUp />}
         />
         <SummaryCard
           title="Despesas"
           value={formatBRL(expense)}
-          icon={ArrowDownCircle}
+          icon={ArrowDownRight}
           tone="expense"
           footer={<Variation current={expense} previous={prevExpense} goodWhenUp={false} />}
-        />
-        <SummaryCard
-          title="Resultado"
-          value={formatBRL(result)}
-          icon={Scale}
-          tone={result >= 0 ? "income" : "expense"}
-          footer={<Variation current={result} previous={prevResult} goodWhenUp />}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className={CARD}>
+        <section className={panelClass}>
           <h2 className="font-semibold">Despesas por categoria</h2>
           <div className="mt-3">
             {expenseCategories.length === 0 ? (
@@ -102,7 +114,7 @@ export function MonthlyReport({
           </div>
         </section>
 
-        <section className={CARD}>
+        <section className={panelClass}>
           <h2 className="font-semibold">Receitas por categoria</h2>
           {incomeCategories.length === 0 ? (
             <p className="py-10 text-center text-sm text-gray-500">Sem receitas pagas neste mês.</p>
@@ -111,18 +123,22 @@ export function MonthlyReport({
               {incomeCategories.map((c) => {
                 const percent =
                   incomeTotalCents > 0 ? (Math.round(c.value * 100) / incomeTotalCents) * 100 : 0;
+                const Icon = categoryIcon(c.name);
                 return (
                   <li key={c.name}>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-2">
-                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: c.color }} />
-                        {c.name}
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: `${c.color}26`, color: c.color }}
+                      >
+                        <Icon className="h-4 w-4" />
                       </span>
-                      <span className="text-gray-500">
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-gray-500">
                         {formatBRL(c.value)} · {percent.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${percent}%`, backgroundColor: c.color }}
@@ -137,16 +153,16 @@ export function MonthlyReport({
       </div>
 
       <section>
-        <h2 className="text-lg font-semibold">Maiores despesas do mês</h2>
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Maiores despesas do mês</h2>
         {topExpenses.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
+          <p className="mt-2 rounded-3xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
             Nenhuma despesa paga neste mês.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+          <ul className="mt-2 divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
             {topExpenses.map((t, index) => (
               <li key={t.id} className="flex items-center gap-3 p-4">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -155,7 +171,9 @@ export function MonthlyReport({
                     {formatDateBR(t.date)} • {t.category}
                   </p>
                 </div>
-                <span className="shrink-0 font-semibold text-red-600">{formatBRL(t.amount)}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-red-600 dark:text-red-400">
+                  {formatBRL(t.amount)}
+                </span>
               </li>
             ))}
           </ul>

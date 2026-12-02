@@ -13,7 +13,7 @@ export default function EditarLancamentoPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center gap-3">
         <Link
           href="/lancamentos"
@@ -22,10 +22,10 @@ export default function EditarLancamentoPage({
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="text-2xl font-bold">Editar lançamento</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Editar lançamento</h1>
       </div>
 
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />}>
+      <Suspense fallback={<div className="mx-auto h-96 max-w-xl animate-pulse rounded-3xl bg-gray-200 dark:bg-gray-800" />}>
         <EditTransactionContent params={params} />
       </Suspense>
     </div>

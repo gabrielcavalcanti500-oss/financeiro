@@ -4,7 +4,7 @@ import { z } from "zod";
 import { updateTransaction } from "@/app/(dashboard)/lancamentos/actions";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/finance/dates";
-import { TransactionForm, type TransactionInitial } from "./transaction-form";
+import { EditLaunchForm, type EditInitial } from "./edit-launch-form";
 
 export async function EditTransactionContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
@@ -18,12 +18,12 @@ export async function EditTransactionContent({ params }: { params: Promise<{ id:
     supabase
       .from("transactions")
       .select(
-                "id, type, description, amount, transaction_date, status, account_id, transfer_account_id, category_id, payment_method, notes, card_id"
+        "id, type, description, amount, transaction_date, status, account_id, transfer_account_id, category_id, payment_method, notes, card_id"
       )
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("financial_accounts").select("id, name").order("name"),
-    supabase.from("categories").select("id, name, type").order("name"),
+    supabase.from("financial_accounts").select("id, name, is_archived").order("name"),
+    supabase.from("categories").select("id, name, type, color").order("name"),
   ]);
 
   if (txRes.error || accountsRes.error || categoriesRes.error) {
@@ -37,32 +37,38 @@ export async function EditTransactionContent({ params }: { params: Promise<{ id:
 
   const tx = txRes.data;
   if (!tx) notFound(); // não existe ou não pertence ao usuário (o RLS esconde)
-    if (tx.type === "card_payment" || tx.card_id) notFound();
+  if (tx.type === "card_payment" || tx.card_id) notFound();
 
   const [year, month] = tx.transaction_date.split("-");
 
-  const initial: TransactionInitial = {
-    type: tx.type,
+  // Contas arquivadas só aparecem se este lançamento já usa uma delas.
+  const accounts = (accountsRes.data ?? [])
+    .filter(
+      (a: { id: string; is_archived: boolean }) =>
+        !a.is_archived || a.id === tx.account_id || a.id === tx.transfer_account_id
+    )
+    .map((a: { id: string; name: string }) => ({ id: a.id, name: a.name }));
+
+  const initial: EditInitial = {
+    type: tx.type as EditInitial["type"],
     description: tx.description,
     amount: Number(tx.amount).toFixed(2).replace(".", ","),
     date: tx.transaction_date,
-    account_id: tx.account_id,
-    transfer_account_id: tx.transfer_account_id,
-    category_id: tx.category_id,
-    payment_method: tx.payment_method,
-    notes: tx.notes,
+    accountId: tx.account_id ?? "",
+    transferAccountId: tx.transfer_account_id ?? "",
+    categoryId: tx.category_id ?? "",
+    paymentMethod: tx.payment_method ?? "",
+    notes: tx.notes ?? "",
     paid: tx.status === "paid",
   };
 
   return (
-    <TransactionForm
-      accounts={accountsRes.data ?? []}
-      categories={categoriesRes.data ?? []}
-      defaultDate={todayISO()}
+    <EditLaunchForm
+      accounts={accounts}
+      categories={(categoriesRes.data ?? []) as { id: string; name: string; type: "income" | "expense"; color: string }[]}
+      today={todayISO()}
       action={updateTransaction.bind(null, id)}
       initial={initial}
-      title="Editar dados"
-      submitLabel="Salvar alterações"
       cancelHref={`/lancamentos?ano=${Number(year)}&mes=${Number(month)}`}
     />
   );
