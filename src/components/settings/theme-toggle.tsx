@@ -15,6 +15,9 @@ function apply(theme: Theme) {
     const dark =
         theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.classList.toggle("dark", dark);
+    // As barras do celular acompanham o tema escolhido.
+    const color = dark ? "#030712" : "#f9fafb";
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
 }
 
 export function ThemeToggle() {

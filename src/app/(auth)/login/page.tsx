@@ -70,6 +70,12 @@ export default function LoginPage() {
           {...register("password")}
         />
 
+        <div className="-mt-2 text-right">
+          <Link href="/esqueci-senha" className="text-xs font-medium text-green-600 hover:underline">
+            Esqueci minha senha
+          </Link>
+        </div>
+
         {error && (
           <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
         )}

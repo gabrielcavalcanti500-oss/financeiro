@@ -30,6 +30,19 @@ body {
   /* tira o flash cinza ao tocar no Android */
 }
 
+/* Telas grandes: escala tudo (textos, espaços, menu) para não ficar compacto */
+@media (min-width: 1280px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1700px) {
+  html {
+    font-size: 18px;
+  }
+}
+
 a,
 button,
 [role="button"] {
