@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowLeftRight, CreditCard, Plus, Search } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, CreditCard, Plus, Search } from "lucide-react";
 import { DeletePurchaseButton } from "@/components/cards/delete-purchase-button";
+import { Collapsible } from "@/components/ui/collapsible";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { currentYearMonth, dayLabel, monthRange, todayISO } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
@@ -28,6 +29,8 @@ type TxRow = {
   card: { name: string } | null;
 };
 
+type DayGroup = { date: string; items: TxRow[] };
+
 type Filter = "todos" | "receitas" | "despesas" | "cartao";
 
 const FILTERS: { value: Filter; label: string }[] = [
@@ -53,6 +56,17 @@ function matchesFilter(t: TxRow, filter: Filter) {
   if (filter === "despesas") return t.type === "expense";
   if (filter === "cartao") return t.card_id !== null;
   return true;
+}
+
+/** Agrupa por dia, respeitando a ordem em que a lista já vem. */
+function groupByDay(items: TxRow[]): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const t of items) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === t.transaction_date) last.items.push(t);
+    else groups.push({ date: t.transaction_date, items: [t] });
+  }
+  return groups;
 }
 
 function RowIcon({ t }: { t: TxRow }) {
@@ -136,18 +150,109 @@ export async function TransactionsContent({ searchParams }: { searchParams: Sear
     return haystack.includes(needle);
   });
 
-  // Agrupa por dia (a lista já vem ordenada da mais recente para a mais antiga).
-  const groups: { date: string; items: TxRow[] }[] = [];
-  for (const t of filtered) {
-    const last = groups[groups.length - 1];
-    if (last && last.date === t.transaction_date) last.items.push(t);
-    else groups.push({ date: t.transaction_date, items: [t] });
-  }
-
   const today = todayISO();
+  const isCurrentMonth = year === now.year && month === now.month;
+
+  // No mês atual, o que tem data depois de hoje vai para o bloco "Agendados".
+  const past = isCurrentMonth ? filtered.filter((t) => t.transaction_date <= today) : filtered;
+  const upcoming = isCurrentMonth
+    ? filtered
+      .filter((t) => t.transaction_date > today)
+      .sort((a, b) => (a.transaction_date < b.transaction_date ? -1 : a.transaction_date > b.transaction_date ? 1 : 0))
+    : [];
+
+  const pastGroups = groupByDay(past);
+  const upcomingGroups = groupByDay(upcoming);
+  const upcomingExpense = sumMoney(upcoming.filter((t) => t.type === "expense").map((t) => Number(t.amount)));
+
   const filterHref = (value: Filter) =>
     `/lancamentos?ano=${year}&mes=${month}${value !== "todos" ? `&tipo=${value}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""
     }`;
+
+  const renderGroup = (g: DayGroup) => (
+    <section key={g.date}>
+      <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        {dayLabel(g.date, today)}
+      </h2>
+      <ul className="mt-2 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+        {g.items.map((t) => {
+          const amountStyle = AMOUNT_STYLE[t.type];
+          const isCardExpense = t.type === "expense" && t.card_id !== null;
+          const isCardPayment = t.type === "card_payment";
+          const isInstallment = isCardExpense && (t.installments_count ?? 1) > 1;
+
+          const editHref =
+            isCardExpense && t.purchase_group_id
+              ? `/cartoes/compra/${t.purchase_group_id}/editar`
+              : !isCardExpense && !isCardPayment
+                ? `/lancamentos/${t.id}/editar`
+                : null;
+
+          let details: string;
+          if (t.type === "transfer") {
+            details = `${t.account?.name ?? "?"} → ${t.transfer_account?.name ?? "?"}`;
+          } else if (isCardPayment) {
+            details = `Fatura ${t.card?.name ?? "cartão"} • ${t.account?.name ?? "conta"}`;
+          } else if (isCardExpense) {
+            details = [t.category?.name ?? "Sem categoria", `Cartão ${t.card?.name ?? ""}`.trim()].join(" • ");
+          } else {
+            details = [t.category?.name ?? "Sem categoria", t.account?.name].filter(Boolean).join(" • ");
+          }
+
+          const content = (
+            <>
+              <RowIcon t={t} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">
+                  {t.description}
+                  {isInstallment && (
+                    <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                      {t.installment_number}/{t.installments_count}
+                    </span>
+                  )}
+                </p>
+                <p className="truncate text-xs text-gray-500">
+                  {details}
+                  {t.status === "pending" && (
+                    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
+                      Pendente
+                    </span>
+                  )}
+                </p>
+              </div>
+              <span className={`shrink-0 font-semibold tabular-nums ${amountStyle.color}`}>
+                {amountStyle.sign}
+                {formatBRL(Number(t.amount))}
+              </span>
+            </>
+          );
+
+          return (
+            <li key={t.id} className="flex items-center">
+              {editHref ? (
+                <Link
+                  href={editHref}
+                  aria-label={`Editar ${t.description}`}
+                  className="flex min-w-0 flex-1 items-center gap-3 p-4 transition hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div className="flex min-w-0 flex-1 items-center gap-3 p-4">{content}</div>
+              )}
+              <div className="pr-2">
+                {isCardExpense && t.purchase_group_id ? (
+                  <DeletePurchaseButton groupId={t.purchase_group_id} />
+                ) : (
+                  <DeleteTransactionButton id={t.id} />
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 
   return (
     <div className="space-y-5">
@@ -209,11 +314,26 @@ export async function TransactionsContent({ searchParams }: { searchParams: Sear
         ))}
       </div>
 
+      {/* Agendados (depois de hoje, no mês atual): recolhido para não empurrar a lista */}
+      {upcoming.length > 0 && (
+        <Collapsible icon={CalendarClock} title={`Agendados (${upcoming.length})`}>
+          <p className="mb-4 text-xs text-gray-500">
+            Lançamentos com data depois de hoje neste mês
+            {upcomingExpense > 0 && <> · despesas {formatBRL(upcomingExpense)}</>}
+          </p>
+          <div className="space-y-5">{upcomingGroups.map(renderGroup)}</div>
+        </Collapsible>
+      )}
+
       {/* Lista */}
-      {groups.length === 0 ? (
+      {pastGroups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
           <p className="text-sm text-gray-500">
-            {all.length === 0 ? "Nenhum lançamento neste mês." : "Nada encontrado com esses filtros."}
+            {all.length === 0
+              ? "Nenhum lançamento neste mês."
+              : upcoming.length > 0
+                ? "Nada lançado até hoje com esses filtros."
+                : "Nada encontrado com esses filtros."}
           </p>
           {all.length === 0 && (
             <Link
@@ -226,91 +346,7 @@ export async function TransactionsContent({ searchParams }: { searchParams: Sear
           )}
         </div>
       ) : (
-        <div className="space-y-5">
-          {groups.map((g) => (
-            <section key={g.date}>
-              <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                {dayLabel(g.date, today)}
-              </h2>
-              <ul className="mt-2 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-                {g.items.map((t) => {
-                  const amountStyle = AMOUNT_STYLE[t.type];
-                  const isCardExpense = t.type === "expense" && t.card_id !== null;
-                  const isCardPayment = t.type === "card_payment";
-                  const isInstallment = isCardExpense && (t.installments_count ?? 1) > 1;
-                  const editHref =
-                    isCardExpense && t.purchase_group_id
-                      ? `/cartoes/compra/${t.purchase_group_id}/editar`
-                      : !isCardExpense && !isCardPayment
-                        ? `/lancamentos/${t.id}/editar`
-                        : null;
-
-                  let details: string;
-                  if (t.type === "transfer") {
-                    details = `${t.account?.name ?? "?"} → ${t.transfer_account?.name ?? "?"}`;
-                  } else if (isCardPayment) {
-                    details = `Fatura ${t.card?.name ?? "cartão"} • ${t.account?.name ?? "conta"}`;
-                  } else if (isCardExpense) {
-                    details = [t.category?.name ?? "Sem categoria", `Cartão ${t.card?.name ?? ""}`.trim()].join(" • ");
-                  } else {
-                    details = [t.category?.name ?? "Sem categoria", t.account?.name].filter(Boolean).join(" • ");
-                  }
-
-                  const content = (
-                    <>
-                      <RowIcon t={t} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">
-                          {t.description}
-                          {isInstallment && (
-                            <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                              {t.installment_number}/{t.installments_count}
-                            </span>
-                          )}
-                        </p>
-                        <p className="truncate text-xs text-gray-500">
-                          {details}
-                          {t.status === "pending" && (
-                            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-                              Pendente
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                      <span className={`shrink-0 font-semibold tabular-nums ${amountStyle.color}`}>
-                        {amountStyle.sign}
-                        {formatBRL(Number(t.amount))}
-                      </span>
-                    </>
-                  );
-
-                  return (
-                    <li key={t.id} className="flex items-center">
-                      {editHref ? (
-                        <Link
-                          href={editHref}
-                          aria-label={`Editar ${t.description}`}
-                          className="flex min-w-0 flex-1 items-center gap-3 p-4 transition hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                        >
-                          {content}
-                        </Link>
-                      ) : (
-                        <div className="flex min-w-0 flex-1 items-center gap-3 p-4">{content}</div>
-                      )}
-                      <div className="pr-2">
-                        {isCardExpense && t.purchase_group_id ? (
-                          <DeletePurchaseButton groupId={t.purchase_group_id} />
-                        ) : (
-                          <DeleteTransactionButton id={t.id} />
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <div className="space-y-5">{pastGroups.map(renderGroup)}</div>
       )}
     </div>
   );

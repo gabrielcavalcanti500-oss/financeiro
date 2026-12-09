@@ -9,6 +9,7 @@ import {
   type TopExpense,
 } from "./monthly-report";
 import { ReportNav, type ReportKind } from "./report-nav";
+import { MonthForecast } from "./month-forecast";
 
 type SearchParams = Promise<{ tipo?: string; ano?: string; mes?: string }>;
 
@@ -134,6 +135,7 @@ export async function ReportsContent({ searchParams }: { searchParams: SearchPar
   return (
     <div className="space-y-6">
       <ReportNav kind={kind} year={year} month={month} />
+      {year * 12 + month >= now.year * 12 + now.month && <MonthForecast year={year} month={month} />}
       <MonthlyReport
         income={Number(summary?.total_income ?? 0)}
         expense={Number(summary?.total_expense ?? 0)}
