@@ -4,6 +4,7 @@ import { BillRow, type Bill } from "@/components/bills/bill-row";
 import { todayISO } from "@/lib/finance/dates";
 import { ensureRecurring } from "@/lib/finance/recurring";
 import { createClient } from "@/lib/supabase/server";
+import { panelClass } from "@/lib/ui/form-styles";
 
 export async function UpcomingBills() {
     await connection();
@@ -33,14 +34,14 @@ export async function UpcomingBills() {
     if (bills.length === 0) return null;
 
     return (
-        <section>
-            <div className="flex items-center justify-between">
+        <section className={`${panelClass} px-0 sm:px-0`}>
+            <div className="flex items-center justify-between px-4 sm:px-5">
                 <h2 className="text-lg font-semibold">Próximos vencimentos</h2>
                 <Link href="/a-pagar" className="text-sm font-medium text-green-600 hover:underline">
                     Ver todos
                 </Link>
             </div>
-            <ul className="mt-3 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+            <ul className="mt-1 divide-y divide-gray-100 dark:divide-gray-800">
                 {bills.map((b) => (
                     <BillRow key={b.id} bill={b} today={today} />
                 ))}

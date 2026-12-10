@@ -1,58 +1,76 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { CategoryDonut, type DonutDatum } from "@/components/charts/category-donut";
+import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import {
   currentYearMonth,
   daysBetweenISO,
   invoiceDueISO,
   monthLabel,
-  shiftMonth,
   shortMonthLabel,
   todayISO,
 } from "@/lib/finance/dates";
-import { formatBRL, sumMoney } from "@/lib/finance/money";
-import { ACCOUNT_TYPE_LABELS } from "@/lib/finance/labels";
-import { ExpensesDonut, type DonutItem } from "@/components/charts/expenses-donut";
-import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
+import { sumMoney, formatBRL } from "@/lib/finance/money";
+import { createClient } from "@/lib/supabase/server";
+import { panelClass } from "@/lib/ui/form-styles";
+import { AccountsPanel, type AccountSummary } from "./accounts-panel";
+import { type CardOverview } from "./cards-overview";
+import { CardsCarousel } from "./cards-carousel";
+import { HeroBalance } from "./hero-balance";
 import { RecentTransactions, type RecentTx } from "./recent-transactions";
-import { SummaryCard } from "./summary-card";
-import { BalanceHero } from "./balance-hero";
-import { CardsOverview, type CardOverview } from "./cards-overview";
-import { Suspense } from "react";
+import { StatTile } from "./stat-tile";
 import { UpcomingBills } from "./upcoming-bills";
 
-const CARD =
-  "animate-fade-up rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900";
+type YearRow = { ref_month: number; ending_balance: number | string };
+
+function balancesUpTo(rows: unknown, upToMonth: number): number[] {
+  return ((rows ?? []) as YearRow[]).filter((r) => r.ref_month <= upToMonth).map((r) => Number(r.ending_balance));
+}
 
 export async function DashboardContent() {
   await connection();
 
   const supabase = await createClient();
   const { year, month } = currentYearMonth();
+  const today = todayISO();
 
-  const [balancesRes, summaryRes, categoriesRes, evolutionRes, recentRes, cardsRes, invoicesRes] =
-    await Promise.all([
-      supabase
-        .from("account_balances")
-        .select("account_id, name, balance, type")
-        .eq("is_archived", false)
-        .order("name"),
-      supabase.rpc("monthly_summary", { p_year: year, p_month: month }),
-      supabase.rpc("expenses_by_category", { p_year: year, p_month: month }),
-      supabase.rpc("monthly_evolution", { p_year: year, p_month: month, p_months: 6 }),
-      supabase
-        .from("transactions")
-        .select("id, type, description, amount, transaction_date, status, category:categories(name)")
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(5),
-      supabase
-        .from("card_summary")
-        .select("card_id, name, credit_limit, closing_day, due_day, used, available")
-        .order("name"),
-      supabase.from("card_invoices").select("card_id, invoice_year, invoice_month, total, paid"),
-    ]);
+  const [
+    balancesRes,
+    summaryRes,
+    categoriesRes,
+    evolutionRes,
+    recentRes,
+    cardsRes,
+    invoicesRes,
+    yearRes,
+    prevYearRes,
+    profileRes,
+  ] = await Promise.all([
+    supabase
+      .from("account_balances")
+      .select("account_id, name, balance, type")
+      .eq("is_archived", false)
+      .order("name"),
+    supabase.rpc("monthly_summary", { p_year: year, p_month: month }),
+    supabase.rpc("expenses_by_category", { p_year: year, p_month: month }),
+    supabase.rpc("monthly_evolution", { p_year: year, p_month: month, p_months: 6 }),
+    supabase
+      .from("transactions")
+      .select("id, type, description, amount, transaction_date, status, category:categories(name, color)")
+      .lte("transaction_date", today) // os agendados do futuro não ocupam o topo
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("card_summary")
+      .select("card_id, name, credit_limit, closing_day, due_day, used, available")
+      .order("name"),
+    supabase.from("card_invoices").select("card_id, invoice_year, invoice_month, total, paid"),
+    supabase.rpc("yearly_report", { p_year: year }),
+    month < 6 ? supabase.rpc("yearly_report", { p_year: year - 1 }) : Promise.resolve(null),
+    supabase.from("profiles").select("full_name").maybeSingle(),
+  ]);
 
   const failed =
     balancesRes.error ??
@@ -61,7 +79,9 @@ export async function DashboardContent() {
     evolutionRes.error ??
     recentRes.error ??
     cardsRes.error ??
-    invoicesRes.error;
+    invoicesRes.error ??
+    yearRes.error ??
+    prevYearRes?.error;
   if (failed) {
     console.error("dashboard:", failed.code, failed.message);
     return (
@@ -71,35 +91,49 @@ export async function DashboardContent() {
     );
   }
 
-  const accounts = balancesRes.data ?? [];
-  const summary = summaryRes.data?.[0];
+  const accounts: AccountSummary[] = (balancesRes.data ?? []).map(
+    (a: { account_id: string; name: string; type: string; balance: number | string }) => ({
+      id: a.account_id,
+      name: a.name,
+      type: a.type,
+      balance: Number(a.balance),
+    })
+  );
 
-  const totalBalance = sumMoney(accounts.map((a) => Number(a.balance)));
+  const summary = summaryRes.data?.[0];
+  const totalBalance = sumMoney(accounts.map((a) => a.balance));
   const income = Number(summary?.total_income ?? 0);
   const expense = Number(summary?.total_expense ?? 0);
   const result = sumMoney([income, -expense]);
 
-  const donutData: DonutItem[] = (
+  const donutData: DonutDatum[] = (
     (categoriesRes.data ?? []) as { category_name: string; category_color: string; total: number | string }[]
   ).map((c) => ({ name: c.category_name, value: Number(c.total), color: c.category_color }));
 
-  const monthlyData: MonthlyPoint[] = (
-    (evolutionRes.data ?? []) as {
-      ref_year: number;
-      ref_month: number;
-      total_income: number | string;
-      total_expense: number | string;
-    }[]
-  ).map((m) => ({
+  const evolution = (evolutionRes.data ?? []) as {
+    ref_year: number;
+    ref_month: number;
+    total_income: number | string;
+    total_expense: number | string;
+  }[];
+
+  const monthlyData: MonthlyPoint[] = evolution.map((m) => ({
     label: shortMonthLabel(m.ref_year, m.ref_month),
     receitas: Number(m.total_income),
     despesas: Number(m.total_expense),
   }));
 
+  const incomeSeries = evolution.map((m) => Number(m.total_income));
+  const expenseSeries = evolution.map((m) => Number(m.total_expense));
+  const prevIncome = incomeSeries.length >= 2 ? incomeSeries[incomeSeries.length - 2] : 0;
+  const prevExpense = expenseSeries.length >= 2 ? expenseSeries[expenseSeries.length - 2] : 0;
+
+  // Linha de evolução do saldo: últimos 6 meses (pode atravessar a virada do ano).
+  const balanceSeries = [...balancesUpTo(prevYearRes?.data, 12), ...balancesUpTo(yearRes.data, month)].slice(-6);
+
   const recent = (recentRes.data ?? []) as unknown as RecentTx[];
 
   // Cartões: limite usado e a próxima fatura a pagar de cada um.
-  const today = todayISO();
   const invoices = (invoicesRes.data ?? []) as {
     card_id: string;
     invoice_year: number;
@@ -146,103 +180,102 @@ export async function DashboardContent() {
     };
   });
 
-  // Evita warning de variável sem uso caso a evolução venha vazia
-  void shiftMonth;
+  // Saudação pelo horário de Brasília.
+  const hour = Number(
+    new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(
+      new Date()
+    )
+  );
+  const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+  const firstName = (profileRes.data?.full_name ?? "").trim().split(/\s+/)[0];
 
   return (
-    <>
-      <p className="text-sm text-gray-500">{monthLabel(year, month)}</p>
+    <div className="space-y-5">
+      <header className="animate-fade-up pt-1">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {greeting}
+          {firstName ? `, ${firstName}` : ""}
+        </h1>
+        <p className="mt-0.5 text-sm text-gray-500">Aqui está o resumo de {monthLabel(year, month)}</p>
+      </header>
 
       {/* Celular: coluna única, na ordem dos "order-*". PC: principal + lateral.
           Os wrappers "contents" deixam os blocos se misturarem no celular. */}
-      <div className="mt-3 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
         {/* Coluna principal */}
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <div className="order-1 lg:order-none">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[2fr_1fr_1fr]">
-              <div className="animate-fade-up col-span-2 lg:col-span-1">
-                <BalanceHero balance={totalBalance} result={result} />
-              </div>
-              <div className="animate-fade-up" style={{ animationDelay: "60ms" }}>
-                <SummaryCard title="Receitas do mês" value={formatBRL(income)} icon={ArrowUpRight} tone="income" />
-              </div>
-              <div className="animate-fade-up" style={{ animationDelay: "120ms" }}>
-                <SummaryCard title="Despesas do mês" value={formatBRL(expense)} icon={ArrowDownRight} tone="expense" />
-              </div>
-            </div>
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-1 lg:order-0">
+            <HeroBalance balance={totalBalance} result={result} series={balanceSeries} />
           </div>
 
-          <div className="order-4 grid gap-4 lg:order-none xl:grid-cols-2">
-            <section className={CARD}>
+          <div className="order-2 grid grid-cols-2 gap-3 sm:gap-5 lg:order-0">
+            <StatTile
+              title="Receitas do mês"
+              value={formatBRL(income)}
+              icon={ArrowUpRight}
+              tone="income"
+              series={incomeSeries}
+              id="spark-income"
+              current={income}
+              previous={prevIncome}
+              goodWhenUp
+            />
+            <StatTile
+              title="Despesas do mês"
+              value={formatBRL(expense)}
+              icon={ArrowDownRight}
+              tone="expense"
+              series={expenseSeries}
+              id="spark-expense"
+              current={expense}
+              previous={prevExpense}
+              goodWhenUp={false}
+            />
+          </div>
+
+          <div className="order-5 grid gap-5 lg:order-0 xl:grid-cols-2">
+            <section className={`${panelClass} animate-fade-up`}>
               <h2 className="font-semibold">Despesas por categoria</h2>
               <div className="mt-3">
                 {donutData.length === 0 ? (
                   <p className="py-10 text-center text-sm text-gray-500">Sem despesas pagas neste mês.</p>
                 ) : (
-                  <ExpensesDonut data={donutData} />
+                  <CategoryDonut data={donutData} />
                 )}
               </div>
             </section>
 
-            <section className={CARD}>
-              <h2 className="font-semibold">Receitas x despesas (6 meses)</h2>
+            <section className={`${panelClass} animate-fade-up`}>
+              <h2 className="font-semibold">Receitas x despesas</h2>
+              <p className="text-xs text-gray-500">Últimos 6 meses</p>
               <div className="mt-3">
                 <MonthlyBars data={monthlyData} />
               </div>
             </section>
           </div>
 
-          <div className="order-3 lg:order-none">
+          <div className="order-6 lg:order-0">
             <RecentTransactions items={recent} />
           </div>
         </div>
 
         {/* Lateral (no celular, entra no meio da pilha) */}
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <div className="order-2 lg:order-none">
-            <CardsOverview items={cardsOverview} />
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-3 lg:order-0">
+            <CardsCarousel items={cardsOverview} />
           </div>
 
-          <div className="order-2 lg:order-none">
+          <div className="order-4 lg:order-0">
             <Suspense fallback={null}>
               <UpcomingBills />
             </Suspense>
           </div>
 
-          <section className="order-5 lg:order-none">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Suas contas</h2>
-              <Link href="/contas" className="text-sm font-medium text-green-600 hover:underline">
-                Gerenciar
-              </Link>
-            </div>
-
-            {accounts.length === 0 ? (
-              <div className="mt-3 rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
-                Você ainda não tem contas.{" "}
-                <Link href="/contas" className="font-medium text-green-600 hover:underline">
-                  Crie a primeira
-                </Link>
-                .
-              </div>
-            ) : (
-              <ul className="mt-3 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-                {accounts.map((a) => (
-                  <li key={a.account_id} className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="font-medium">{a.name}</p>
-                      <p className="text-xs text-gray-500">{ACCOUNT_TYPE_LABELS[a.type] ?? a.type}</p>
-                    </div>
-                    <span className={`font-semibold ${Number(a.balance) < 0 ? "text-red-600" : ""}`}>
-                      {formatBRL(Number(a.balance))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <div className="order-7 lg:order-0">
+            <AccountsPanel accounts={accounts} />
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
