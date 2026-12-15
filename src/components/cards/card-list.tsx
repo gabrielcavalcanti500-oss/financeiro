@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { CreditCard, Plus } from "lucide-react";
-import { cardGradient } from "@/lib/finance/card-style";
-import { nextOpenInvoice, type InvoiceRow } from "@/lib/finance/card-invoices";
-import { shortMonthLabel, todayISO } from "@/lib/finance/dates";
-import { dueText, type DueTone } from "@/lib/finance/due";
-import { formatBRL } from "@/lib/finance/money";
+import { CalendarClock, CreditCard, Plus, Receipt, Wallet } from "lucide-react";
+import { nextOpenInvoice, type InvoiceRow, type NextInvoice } from "@/lib/finance/card-invoices";
+import { formatDateBR, todayISO } from "@/lib/finance/dates";
+import { DUE_TONE_CLASS, dueText } from "@/lib/finance/due";
+import { formatBRL, sumMoney } from "@/lib/finance/money";
 import { createClient } from "@/lib/supabase/server";
-import { CardDeleteButton } from "./card-delete-button";
+import { CardFace } from "./card-face";
 import { NewCardForm } from "./new-card-form";
 
 type Row = {
@@ -18,13 +17,6 @@ type Row = {
   due_day: number;
   used: number | string;
   available: number | string;
-};
-
-// Etiqueta do prazo sobre o degradê do cartão.
-const PILL: Record<DueTone, string> = {
-  red: "bg-red-500 text-white",
-  amber: "bg-amber-300 text-amber-950",
-  gray: "bg-white/20 text-white",
 };
 
 export async function CardList() {
@@ -54,8 +46,71 @@ export async function CardList() {
   const cards = (cardsRes.data ?? []) as Row[];
   const invoices = (invoicesRes.data ?? []) as InvoiceRow[];
 
+  const rows = cards.map((c) => ({
+    c,
+    inv: nextOpenInvoice(invoices, c.card_id, c.closing_day, c.due_day, today) as NextInvoice | null,
+  }));
+
+  const totalOpen = sumMoney(rows.map((r) => r.inv?.remaining ?? 0));
+  const totalLimit = sumMoney(cards.map((c) => Number(c.credit_limit)));
+  const totalAvailable = sumMoney(cards.map((c) => Number(c.available)));
+  const nextDue = rows
+    .filter((r) => r.inv)
+    .sort((a, b) => (a.inv!.dueISO < b.inv!.dueISO ? -1 : a.inv!.dueISO > b.inv!.dueISO ? 1 : 0))[0];
+  const nextDueInfo = nextDue?.inv ? dueText(nextDue.inv.daysLeft, "expense") : null;
+
   return (
     <div className="space-y-5">
+      {cards.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
+          <div className="animate-fade-up relative overflow-hidden rounded-3xl bg-linear-to-br from-gray-900 via-gray-900 to-green-950 p-5 text-white shadow-xl shadow-black/10 ring-1 ring-white/5">
+            <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/5" />
+            <p className="relative flex items-center gap-2 text-xs font-medium text-gray-400">
+              <Receipt className="h-4 w-4" />
+              A pagar nas faturas
+            </p>
+            <p className="relative mt-1.5 text-2xl font-bold tracking-tight tabular-nums">{formatBRL(totalOpen)}</p>
+            <p className="relative mt-1 text-xs text-gray-400">Próxima fatura de cada cartão</p>
+          </div>
+
+          <div className="animate-fade-up rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <p className="flex items-center gap-2 text-xs font-medium text-gray-500">
+              <Wallet className="h-4 w-4" />
+              Limite disponível
+            </p>
+            <p
+              className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums ${totalAvailable < 0 ? "text-red-600 dark:text-red-400" : ""
+                }`}
+            >
+              {formatBRL(totalAvailable)}
+            </p>
+            <p className="mt-1 text-xs text-gray-500">de {formatBRL(totalLimit)} no total</p>
+          </div>
+
+          <div className="animate-fade-up rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <p className="flex items-center gap-2 text-xs font-medium text-gray-500">
+              <CalendarClock className="h-4 w-4" />
+              Próximo vencimento
+            </p>
+            {nextDue?.inv && nextDueInfo ? (
+              <>
+                <p className="mt-1.5 truncate text-2xl font-bold tracking-tight tabular-nums">
+                  {formatDateBR(nextDue.inv.dueISO).slice(0, 5)}
+                </p>
+                <p className="mt-1 truncate text-xs text-gray-500">
+                  {nextDue.c.name} · <span className={DUE_TONE_CLASS[nextDueInfo.tone]}>{nextDueInfo.text}</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-1.5 text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">Em dia</p>
+                <p className="mt-1 text-xs text-gray-500">Nenhuma fatura em aberto</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {cards.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
@@ -65,90 +120,36 @@ export async function CardList() {
           <p className="mt-1 text-sm text-gray-500">Cadastre o primeiro abaixo para acompanhar faturas e limite.</p>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {cards.map((c) => {
-            const limit = Number(c.credit_limit);
-            const used = Number(c.used);
-            const available = Number(c.available);
-            const limitCents = Math.round(limit * 100);
-            const usedCents = Math.round(used * 100);
-            const percent = limitCents > 0 ? (usedCents / limitCents) * 100 : 0;
-            const barColor = percent > 100 ? "bg-red-500" : percent >= 80 ? "bg-amber-500" : "bg-green-500";
-
-            const inv = nextOpenInvoice(invoices, c.card_id, c.closing_day, c.due_day, today);
-            const due = inv ? dueText(inv.daysLeft, "expense") : null;
-            const href = inv ? `/cartoes/${c.card_id}?ano=${inv.year}&mes=${inv.month}` : `/cartoes/${c.card_id}`;
-
-            return (
-              <li
-                key={c.card_id}
-                className="animate-fade-up relative overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
-              >
-                <Link href={href} className="block">
-                  <div className={`relative overflow-hidden bg-linear-to-br ${cardGradient(c.name)} p-5 text-white`}>
-                    <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-                    <div aria-hidden className="pointer-events-none absolute -bottom-12 right-10 h-32 w-32 rounded-full bg-white/5" />
-
-                    <div className="relative flex items-center gap-2 pr-10">
-                      <CreditCard className="h-5 w-5 shrink-0 opacity-90" />
-                      <p className="truncate font-semibold">{c.name}</p>
-                    </div>
-
-                    <p className="relative mt-4 text-xs font-medium text-white/70">
-                      {inv ? (
-                        <>
-                          Fatura de <span className="capitalize">{shortMonthLabel(inv.year, inv.month)}</span>
-                        </>
-                      ) : (
-                        "Fatura"
-                      )}
-                    </p>
-                    <p className="relative mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
-                      {formatBRL(inv?.remaining ?? 0)}
-                    </p>
-
-                    <div className="relative mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-                      {inv && due ? (
-                        <span className={`rounded-full px-2.5 py-1 font-medium ${PILL[due.tone]}`}>{due.text}</span>
-                      ) : (
-                        <span className="rounded-full bg-white/20 px-2.5 py-1 font-medium">Sem fatura em aberto</span>
-                      )}
-                      <span className="text-white/70">
-                        Fecha dia {c.closing_day} · Vence dia {c.due_day}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                      <div
-                        className={`h-full rounded-full ${barColor}`}
-                        style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
-                      />
-                    </div>
-                    <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs">
-                      <span className="text-gray-500">
-                        Usado {formatBRL(used)} de {formatBRL(limit)}
-                      </span>
-                      {available < 0 ? (
-                        <span className="font-medium text-red-600">
-                          Limite excedido em {formatBRL(Math.abs(available))}
-                        </span>
-                      ) : (
-                        <span className="font-medium">Disponível {formatBRL(available)}</span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-
-                {/* Lixeira sobre o degradê: ícone claro */}
-                <div className="absolute right-2 top-2 [&_button:hover]:bg-white/20 [&_button:hover]:text-white [&_button]:text-white/70">
-                  <CardDeleteButton id={c.card_id} name={c.name} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {/* Celular: cartões empilhados como numa carteira. Tablet e PC: grade. */}
+          <ul className="flex flex-col md:grid md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+            {rows.map(({ c, inv }) => {
+              const href = inv ? `/cartoes/${c.card_id}?ano=${inv.year}&mes=${inv.month}` : `/cartoes/${c.card_id}`;
+              return (
+                <li key={c.card_id} className="animate-fade-up -mt-36 first:mt-0 md:mt-0 md:first:mt-0">
+                  <Link
+                    href={href}
+                    aria-label={`Abrir a fatura do cartão ${c.name}`}
+                    className="block rounded-3xl transition active:scale-[0.99] md:hover:-translate-y-0.5"
+                  >
+                    <CardFace
+                      name={c.name}
+                      closingDay={c.closing_day}
+                      dueDay={c.due_day}
+                      limit={Number(c.credit_limit)}
+                      used={Number(c.used)}
+                      available={Number(c.available)}
+                      invoice={inv}
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {cards.length > 1 && (
+            <p className="text-center text-xs text-gray-500 md:hidden">Toque em um cartão para abrir a fatura</p>
+          )}
+        </>
       )}
 
       <details

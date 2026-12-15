@@ -28,6 +28,7 @@ body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
   /* tira o flash cinza ao tocar no Android */
+  overflow-x: clip;
 }
 
 /* Telas grandes: escala tudo (textos, espaços, menu) para não ficar compacto */
