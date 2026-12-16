@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f9fafb;
+  --foreground: #171717;
+  color-scheme: light;
+  /* date picker, scrollbars e menus nativos acompanham o tema */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+.dark {
+  --background: #030712;
+  --foreground: #ededed;
+  color-scheme: dark;
+  /* date picker, scrollbars e menus nativos em escuro */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  /* tira o flash cinza ao tocar no Android */
+  overflow-x: clip;
+}
+
+/* Telas grandes: escala tudo (textos, espaços, menu) para não ficar compacto */
+@media (min-width: 1280px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1700px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+  /* sem atraso de toque nem zoom por toque duplo */
+}
+
+/* Entrada suave dos blocos (o atraso vem de style={{ animationDelay }}) */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+/* Celular: campos com área de toque confortável e fonte 16px */
+@media (max-width: 767px) {
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}

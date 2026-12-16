@@ -1,0 +1,78 @@
+"use client";
+
+import { useActionState } from "react";
+import { payInvoice, type ActionState } from "@/app/(dashboard)/cartoes/actions";
+import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
+
+type Account = { id: string; name: string };
+
+const initialState: ActionState = {};
+
+export function PayInvoiceForm({
+  cardId,
+  year,
+  month,
+  accounts,
+  defaultAmount,
+  defaultDate,
+}: {
+  cardId: string;
+  year: number;
+  month: number;
+  accounts: Account[];
+  defaultAmount: string; // ex.: "350,00"
+  defaultDate: string;
+}) {
+  const [state, formAction, pending] = useActionState(payInvoice, initialState);
+
+  if (accounts.length === 0) {
+    return <p className="text-sm text-gray-500">Crie uma conta para poder pagar a fatura.</p>;
+  }
+
+  return (
+    <form action={formAction}>
+      <input type="hidden" name="card_id" value={cardId} />
+      <input type="hidden" name="year" value={year} />
+      <input type="hidden" name="month" value={month} />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label className={labelClass}>Pagar com a conta</label>
+          <select name="account_id" required defaultValue="" className={inputClass}>
+            <option value="" disabled>
+              Selecione
+            </option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass}>Valor</label>
+          {/* key: ao mudar de fatura ou de restante, o campo recebe o novo valor sugerido */}
+          <input
+            key={`${year}-${month}-${defaultAmount}`}
+            name="amount"
+            required
+            inputMode="decimal"
+            defaultValue={defaultAmount}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Data do pagamento</label>
+          <input name="date" type="date" required defaultValue={defaultDate} className={inputClass} />
+        </div>
+      </div>
+
+      {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
+      {state.success && <p className="mt-3 text-sm text-green-600">Pagamento registrado!</p>}
+
+      <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
+        {pending ? "Registrando..." : "Registrar pagamento"}
+      </button>
+    </form>
+  );
+}
