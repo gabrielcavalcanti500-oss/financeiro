@@ -31,6 +31,22 @@ body {
   overflow-x: clip;
 }
 
+/* Fundo menta suave do app (identidade do dashboard) */
+.app-bg {
+  background-color: #eef8f4;
+  background-image:
+    radial-gradient(60% 50% at 100% 0%, rgba(167, 243, 208, 0.38) 0%, transparent 70%),
+    radial-gradient(45% 45% at 0% 100%, rgba(167, 243, 208, 0.3) 0%, transparent 70%),
+    linear-gradient(180deg, #f1faf6 0%, #e9f7f1 100%);
+}
+
+.dark .app-bg {
+  background-color: #030712;
+  background-image:
+    radial-gradient(60% 50% at 100% 0%, rgba(6, 78, 59, 0.35) 0%, transparent 70%),
+    radial-gradient(45% 45% at 0% 100%, rgba(6, 78, 59, 0.22) 0%, transparent 70%);
+}
+
 /* Telas grandes: escala tudo (textos, espaços, menu) para não ficar compacto */
 @media (min-width: 1280px) {
   html {

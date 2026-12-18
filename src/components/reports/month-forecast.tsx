@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, CreditCard, ListChecks, type LucideIcon } from "lucide-react";
+import { CalendarClock, Check, ChevronRight, CreditCard, ListChecks, type LucideIcon } from "lucide-react";
 import { Collapsible } from "@/components/ui/collapsible";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import {
@@ -15,6 +15,7 @@ import { formatBRL, sumMoney } from "@/lib/finance/money";
 import { ensureRecurring } from "@/lib/finance/recurring";
 import { createClient } from "@/lib/supabase/server";
 import { panelClass } from "@/lib/ui/form-styles";
+import { ReportHero } from "./report-hero";
 
 type Pending = {
     id: string;
@@ -48,11 +49,10 @@ function Line({
     strong?: boolean;
 }) {
     return (
-        <div className={`flex items-center justify-between gap-3 py-2 ${strong ? "font-semibold" : "text-sm"}`}>
+        <div className={`flex items-center justify-between gap-3 py-2.5 ${strong ? "font-semibold" : "text-sm"}`}>
             <span className={strong ? "" : "text-gray-600 dark:text-gray-400"}>{label}</span>
             <span
-                className={`shrink-0 tabular-nums ${sign === "+" ? "text-green-600 dark:text-green-400" : sign === "−" ? "text-red-600 dark:text-red-400" : ""
-                    }`}
+                className={`shrink-0 tabular-nums ${sign === "+" ? "text-green-600 dark:text-green-400" : sign === "−" ? "text-red-600 dark:text-red-400" : ""}`}
             >
                 {sign}
                 {formatBRL(Math.abs(value))}
@@ -161,32 +161,46 @@ export async function MonthForecast({ year, month }: { year: number; month: numb
     const monthsAhead = year * 12 + month - (now.year * 12 + now.month);
 
     return (
-        <div className="space-y-5">
-            <section
-                className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${negative
-                    ? "bg-linear-to-br from-red-600 to-rose-700"
-                    : "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
-                    }`}
-            >
-                <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-                <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
+        <div className="space-y-4">
+            <h2 className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <CalendarClock className="h-4 w-4 text-green-600 dark:text-green-400" />
+                Previsão do mês
+            </h2>
 
-                <p className="relative text-sm font-medium text-white/80">Saldo previsto no fim de {monthLabel(year, month)}</p>
-                <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(forecast)}</p>
-                {negative && (
-                    <p className="relative mt-1 text-sm font-medium text-white/90">
-                        Faltam {formatBRL(Math.abs(forecast))} para cobrir tudo
-                    </p>
-                )}
+            <ReportHero
+                label={`Saldo previsto no fim de ${monthLabel(year, month)}`}
+                value={formatBRL(forecast)}
+                positive={!negative}
+                badge={
+                    negative ? (
+                        <span className="inline-flex items-center rounded-full bg-black/25 px-3 py-1.5 text-xs font-semibold text-white">
+                            Faltam {formatBRL(Math.abs(forecast))} para cobrir tudo
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold text-white">
+                            <Check className="h-3.5 w-3.5" />
+                            Contas do mês cobertas
+                        </span>
+                    )
+                }
+                footer={
+                    <div className="flex flex-wrap gap-2 text-xs font-medium">
+                        <span className="rounded-full bg-white/15 px-3 py-1.5">
+                            Saldo hoje {formatBRL(balance)}
+                        </span>
+                        <span className="rounded-full bg-white/15 px-3 py-1.5">
+                            A pagar {formatBRL(toPay)}
+                        </span>
+                        <span className="rounded-full bg-white/15 px-3 py-1.5">
+                            A receber {formatBRL(incomeTotal)}
+                        </span>
+                    </div>
+                }
+            />
 
-                <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                    <span className="rounded-full bg-black/15 px-3 py-1.5">Total a pagar {formatBRL(toPay)}</span>
-                    <span className="rounded-full bg-black/15 px-3 py-1.5">Saldo hoje {formatBRL(balance)}</span>
-                </div>
-            </section>
-
-            <section className={panelClass}>
+            <section className={`${panelClass} animate-fade-up`}>
                 <h2 className="font-semibold">Como chegamos nesse valor</h2>
+                <p className="text-xs text-gray-500">Entradas e saídas ainda pendentes</p>
                 <div className="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
                     <Line label="Saldo de hoje (contas ativas)" value={balance} sign="" />
                     <Line label={`Contas e boletos pendentes (${bills.length})`} value={billsTotal} sign="−" />
@@ -230,8 +244,7 @@ export async function MonthForecast({ year, month }: { year: number; month: numb
                                         </p>
                                     </div>
                                     <span
-                                        className={`shrink-0 font-semibold tabular-nums ${isIncome ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
-                                            }`}
+                                        className={`shrink-0 font-semibold tabular-nums ${isIncome ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
                                     >
                                         {isIncome ? "+" : "−"}
                                         {formatBRL(e.amount)}

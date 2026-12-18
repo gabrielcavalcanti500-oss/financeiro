@@ -66,16 +66,14 @@ export async function AlertsBell() {
             href="/a-pagar"
             aria-label={label}
             title={label}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/80 bg-white text-gray-600 shadow-sm transition hover:bg-gray-100 active:scale-95 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-white/70 active:scale-95 dark:text-gray-300 dark:hover:bg-gray-800"
         >
-            <Bell className="h-5 w-5" />
+            <Bell className="h-5.5 w-5.5" strokeWidth={2} />
             {count > 0 && (
                 <span
-                    className={`absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white ring-2 ring-gray-50 dark:ring-gray-950 ${overdue > 0 ? "bg-red-500" : "bg-amber-500"
+                    className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#eef8f4] dark:ring-gray-950 ${overdue > 0 ? "bg-red-500" : "bg-amber-400"
                         }`}
-                >
-                    {count > 9 ? "9+" : count}
-                </span>
+                />
             )}
         </Link>
     );

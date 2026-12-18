@@ -1,13 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChartColumnIncreasing } from "lucide-react";
 import { CategoryDonut, type DonutDatum } from "@/components/charts/category-donut";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import {
   currentYearMonth,
   daysBetweenISO,
   invoiceDueISO,
-  monthLabel,
   shortMonthLabel,
   todayISO,
 } from "@/lib/finance/dates";
@@ -190,25 +189,35 @@ export async function DashboardContent() {
   const firstName = (profileRes.data?.full_name ?? "").trim().split(/\s+/)[0];
 
   return (
-    <div className="space-y-5">
-      <header className="animate-fade-up pt-1">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {greeting}
-          {firstName ? `, ${firstName}` : ""}
-        </h1>
-        <p className="mt-0.5 text-sm text-gray-500">Aqui está o resumo de {monthLabel(year, month)}</p>
+    <div className="space-y-6">
+      <header className="animate-fade-up flex items-center gap-4 pb-1 md:pr-56">
+        <span
+          aria-hidden
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100/80 text-[2rem] leading-none shadow-inner sm:h-16 sm:w-16 dark:bg-emerald-950/60"
+        >
+          👋
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[2rem]">
+            {greeting}
+            {firstName ? `, ${firstName}` : ""}!
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-gray-400">
+            Aqui está um resumo das suas finanças de hoje.
+          </p>
+        </div>
       </header>
 
       {/* Celular: coluna única, na ordem dos "order-*". PC: principal + lateral.
           Os wrappers "contents" deixam os blocos se misturarem no celular. */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-6">
         {/* Coluna principal */}
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="order-1 lg:order-0">
+        <div className="contents min-w-0 lg:flex lg:flex-col lg:gap-5 xl:gap-6">
+          <div className="order-1 min-w-0 lg:order-none">
             <HeroBalance balance={totalBalance} result={result} series={balanceSeries} />
           </div>
 
-          <div className="order-2 grid grid-cols-2 gap-3 sm:gap-5 lg:order-0">
+          <div className="order-2 grid min-w-0 grid-cols-2 gap-3 sm:gap-5 lg:order-none xl:gap-6">
             <StatTile
               title="Receitas do mês"
               value={formatBRL(income)}
@@ -233,10 +242,15 @@ export async function DashboardContent() {
             />
           </div>
 
-          <div className="order-5 grid gap-5 lg:order-0 xl:grid-cols-2">
-            <section className={`${panelClass} animate-fade-up`}>
-              <h2 className="font-semibold">Despesas por categoria</h2>
-              <div className="mt-3">
+          <div className="order-6 grid min-w-0 gap-5 lg:order-none xl:gap-6 min-[1640px]:grid-cols-2">
+            <section className={`${panelClass} min-w-0 animate-fade-up`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold">Despesas por categoria</h2>
+                <span className="inline-flex shrink-0 items-center rounded-full border border-gray-200/80 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                  Este mês
+                </span>
+              </div>
+              <div className="mt-4">
                 {donutData.length === 0 ? (
                   <p className="py-10 text-center text-sm text-gray-500">Sem despesas pagas neste mês.</p>
                 ) : (
@@ -245,33 +259,39 @@ export async function DashboardContent() {
               </div>
             </section>
 
-            <section className={`${panelClass} animate-fade-up`}>
-              <h2 className="font-semibold">Receitas x despesas</h2>
-              <p className="text-xs text-gray-500">Últimos 6 meses</p>
+            <section className={`${panelClass} min-w-0 animate-fade-up`}>
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                  <ChartColumnIncreasing className="h-[1.15rem] w-[1.15rem]" />
+                </span>
+                <h2 className="text-base font-semibold">
+                  Receitas x despesas <span className="font-normal text-gray-500">(6 meses)</span>
+                </h2>
+              </div>
               <div className="mt-3">
                 <MonthlyBars data={monthlyData} />
               </div>
             </section>
           </div>
 
-          <div className="order-6 lg:order-0">
+          <div className="order-7 min-w-0 lg:order-none">
             <RecentTransactions items={recent} />
           </div>
         </div>
 
         {/* Lateral (no celular, entra no meio da pilha) */}
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="order-3 lg:order-0">
+        <div className="contents min-w-0 lg:flex lg:flex-col lg:gap-5 xl:gap-6">
+          <div className="order-3 min-w-0 lg:order-none">
             <CardsCarousel items={cardsOverview} />
           </div>
 
-          <div className="order-4 lg:order-0">
+          <div className="order-4 min-w-0 lg:order-none">
             <Suspense fallback={null}>
               <UpcomingBills />
             </Suspense>
           </div>
 
-          <div className="order-7 lg:order-0">
+          <div className="order-5 min-w-0 lg:order-none">
             <AccountsPanel accounts={accounts} />
           </div>
         </div>

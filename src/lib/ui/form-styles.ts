@@ -8,4 +8,4 @@ export const primaryButton =
     "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.99] disabled:opacity-60 sm:w-auto";
 
 export const panelClass =
-    "rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-5";
+    "rounded-3xl border border-gray-200/60 bg-white p-4 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] dark:border-gray-800 dark:bg-gray-900 sm:p-5";

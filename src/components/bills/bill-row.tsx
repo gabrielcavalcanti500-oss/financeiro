@@ -16,36 +16,43 @@ export type Bill = {
     category: { name: string; color: string } | null;
 };
 
-export function BillRow({ bill, today }: { bill: Bill; today: string }) {
+export function BillRow({ bill, today, compact = false }: { bill: Bill; today: string; compact?: boolean }) {
     const Icon = categoryIcon(bill.category?.name ?? "");
     const color = bill.category?.color ?? "#94a3b8";
     const due = dueText(daysBetweenISO(today, bill.transaction_date), bill.type);
     const isIncome = bill.type === "income";
 
     return (
-        <li className="flex items-center gap-3 p-4">
+        <li className={compact ? "flex items-center gap-2.5 py-3" : "flex items-center gap-3 p-4"}>
             <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: `${color}26`, color }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10"
+                style={{ backgroundColor: `${color}22`, color }}
             >
-                <Icon className="h-5 w-5" />
+                {/* eslint-disable-next-line react-hooks/static-components */}
+                <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </span>
 
             <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">
+                <p className="truncate text-[0.83rem] font-semibold sm:text-sm">
                     {bill.description}
                     {bill.recurring_id && (
                         <Repeat className="ml-1.5 inline h-3.5 w-3.5 text-gray-400" aria-label="Conta fixa" />
                     )}
                 </p>
-                <p className="truncate text-xs text-gray-500">
-                    {formatDateBR(bill.transaction_date).slice(0, 5)} · {bill.account?.name ?? "Conta"} ·{" "}
-                    <span className={DUE_TONE_CLASS[due.tone]}>{due.text}</span>
+                <p className="mt-0.5 truncate text-xs text-gray-500">
+                    {formatDateBR(bill.transaction_date)}
+                    {!compact && (
+                        <>
+                            {" "}
+                            · {bill.account?.name ?? "Conta"} ·{" "}
+                            <span className={DUE_TONE_CLASS[due.tone]}>{due.text}</span>
+                        </>
+                    )}
                 </p>
             </div>
 
             <span
-                className={`shrink-0 font-semibold tabular-nums ${isIncome ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
+                className={`shrink-0 text-xs font-bold tabular-nums sm:text-sm ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"
                     }`}
             >
                 {isIncome ? "+" : "−"}

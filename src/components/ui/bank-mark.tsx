@@ -4,7 +4,7 @@ import { useState } from "react";
 import { accountStyle } from "@/lib/finance/account-style";
 import { bankStyle } from "@/lib/finance/bank-style";
 
-const EXTENSIONS = ["svg", "png"] as const;
+const EXTENSIONS = ["png", "svg"] as const;
 
 const SIZES = {
     xs: "h-5 w-5 text-[8px]",
@@ -13,34 +13,42 @@ const SIZES = {
     lg: "h-12 w-12 text-sm",
 } as const;
 
+const LOGO_PADDING = {
+    xs: "p-0.5",
+    sm: "p-1",
+    md: "p-1.5",
+    lg: "p-1.5",
+} as const;
+
 export function BankMark({
     name,
     type,
     size = "md",
     onlyBank = false,
+    solid = false,
 }: {
     name: string;
     type?: string;
     size?: keyof typeof SIZES;
     /** Não mostra nada se o banco não for reconhecido (bom para listas). */
     onlyBank?: boolean;
+    /** Selo colorido com ícone branco para contas sem banco reconhecido. */
+    solid?: boolean;
 }) {
     const bank = bankStyle(name, type);
     const [attempt, setAttempt] = useState(0);
-    const [loaded, setLoaded] = useState(false);
 
     if (!bank) {
         if (onlyBank) return null;
-        const { icon: Icon, bubble } = accountStyle(type ?? "other");
+        const { icon: Icon, bubble, solid: solidBubble } = accountStyle(type ?? "other");
         return (
-            <span className={`flex shrink-0 items-center justify-center rounded-full ${SIZES[size]} ${bubble}`}>
+            <span className={`flex shrink-0 items-center justify-center rounded-full ${SIZES[size]} ${solid ? solidBubble : bubble}`}>
                 <Icon className="h-[55%] w-[55%]" />
             </span>
         );
     }
 
-    // Selos pequenos nunca buscam arquivo (evita dezenas de pedidos numa lista).
-    const canTryLogo = size !== "xs" && attempt < EXTENSIONS.length;
+    const canTryLogo = attempt < EXTENSIONS.length;
 
     return (
         <span
@@ -49,15 +57,17 @@ export function BankMark({
         >
             {bank.initials}
             {canTryLogo && (
-                // Tenta public/banks/<banco>.svg e depois .png; sem arquivo, continua o selo com a sigla.
+                // Tenta public/banks/<banco>.png e depois .svg; sem arquivo, continua o selo com a sigla.
+                // A imagem fica visível desde o primeiro render (sem esperar onLoad) para não piscar o selo.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
+                    key={EXTENSIONS[attempt]}
                     src={`/banks/${bank.key}.${EXTENSIONS[attempt]}`}
                     alt=""
-                    onLoad={() => setLoaded(true)}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setAttempt((a) => a + 1)}
-                    className={`absolute inset-0 h-full w-full bg-white object-contain p-1.5 transition-opacity ${loaded ? "opacity-100" : "opacity-0"
-                        }`}
+                    className={`absolute inset-0 h-full w-full bg-white object-contain ${LOGO_PADDING[size]}`}
                 />
             )}
         </span>

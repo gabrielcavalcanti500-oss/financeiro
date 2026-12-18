@@ -2,64 +2,77 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
-import { NAV_GROUPS, NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
 
-export function Sidebar({ footer }: { footer?: React.ReactNode }) {
+export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-gray-200/80 bg-white md:flex dark:border-gray-800 dark:bg-gray-900">
-      <div className="px-5 pb-4 pt-5">
-        <BrandMark />
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-hidden bg-[#043229] text-white md:flex">
+      {/* Formas suaves no fundo verde-escuro */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 top-1/3 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-20 -right-16 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 bottom-28 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl"
+      />
+
+      <div className="relative px-5 pb-5 pt-6">
+        <BrandMark onDark />
       </div>
 
-      <div className="px-4">
+      <nav className="relative flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="space-y-1.5">
+          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || pathname.startsWith(href + "/");
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3.5 rounded-full px-4 py-3 text-sm transition ${active
+                    ? "bg-linear-to-r from-emerald-500 to-green-600 font-semibold text-white shadow-lg shadow-emerald-950/40"
+                    : "font-medium text-white/75 hover:bg-white/5 hover:text-white"
+                    }`}
+                >
+                  <Icon className="h-5 w-5 shrink-0" strokeWidth={active ? 2.4 : 2} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="relative px-4 pb-4">
         <Link
-          href="/lancamentos/novo"
-          className="flex items-center justify-center gap-2 rounded-2xl bg-linear-to-br from-green-500 to-emerald-700 px-3 py-3 text-sm font-semibold text-white shadow-lg shadow-green-900/20 transition hover:brightness-110 active:scale-[0.98]"
+          href="/relatorios"
+          className="block overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-emerald-600/70 to-emerald-900/40 p-4 transition hover:from-emerald-500/70 hover:to-emerald-800/40"
         >
-          <Plus className="h-4 w-4" strokeWidth={2.5} />
-          Novo lançamento
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-300">
+              <ChartNoAxesCombined className="h-5 w-5" />
+            </span>
+            <p className="text-xs font-medium leading-relaxed text-white/85">
+              Organize suas finanças com mais facilidade!
+            </p>
+          </div>
+          <span className="mt-3 flex items-center gap-1.5 pl-13 text-xs font-semibold text-white">
+            Saiba mais <ArrowRight className="h-3.5 w-3.5" />
+          </span>
         </Link>
       </div>
 
-      <nav className="mt-5 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-        {NAV_GROUPS.map((group) => {
-          const items = NAV_ITEMS.filter((i) => i.group === group);
-          if (items.length === 0) return null;
-          return (
-            <div key={group}>
-              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{group}</p>
-              <ul className="space-y-0.5">
-                {items.map(({ href, label, icon: Icon }) => {
-                  const active = pathname === href || pathname.startsWith(href + "/");
-                  return (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${active
-                          ? "bg-green-600/10 font-semibold text-green-700 dark:bg-green-500/15 dark:text-green-400"
-                          : "font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                          }`}
-                      >
-                        <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} />
-                        {label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-      </nav>
-
-      <div className="space-y-1 border-t border-gray-200/80 p-3 dark:border-gray-800">
-        {footer}
+      <div className="relative border-t border-white/10 px-4 py-3">
         <SignOutButton />
       </div>
     </aside>

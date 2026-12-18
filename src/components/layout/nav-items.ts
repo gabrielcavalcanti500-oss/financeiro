@@ -1,10 +1,10 @@
 import {
   ArrowLeftRight,
-  BarChart3,
   CalendarClock,
+  ChartColumnIncreasing,
+  ChartNoAxesCombined,
   CreditCard,
-  LayoutDashboard,
-  PiggyBank,
+  Home,
   Settings,
   Tags,
   Target,
@@ -24,15 +24,16 @@ export type NavItem = {
   group: NavGroup; // seção do menu lateral
 };
 
+// Ordem segue o menu da referência visual (Início, Lançamentos, Cartões, A pagar...).
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Início", icon: LayoutDashboard, mobile: true, group: "Principal" },
+  { href: "/dashboard", label: "Início", icon: Home, mobile: true, group: "Principal" },
   { href: "/lancamentos", label: "Lançamentos", icon: ArrowLeftRight, mobile: true, group: "Principal" },
-  { href: "/a-pagar", label: "A pagar", icon: CalendarClock, mobile: false, group: "Principal" },
   { href: "/cartoes", label: "Cartões", icon: CreditCard, mobile: true, group: "Dinheiro" },
+  { href: "/a-pagar", label: "A pagar", icon: CalendarClock, mobile: false, group: "Principal" },
   { href: "/contas", label: "Contas", icon: Wallet, mobile: false, group: "Dinheiro" },
-  { href: "/orcamentos", label: "Orçamentos", icon: PiggyBank, mobile: false, group: "Planejamento" },
-  { href: "/metas", label: "Metas", icon: Target, mobile: false, group: "Planejamento" },
   { href: "/categorias", label: "Categorias", icon: Tags, mobile: false, group: "Planejamento" },
-  { href: "/relatorios", label: "Relatórios", icon: BarChart3, mobile: false, group: "Análises" },
+  { href: "/orcamentos", label: "Orçamentos", icon: Target, mobile: false, group: "Planejamento" },
+  { href: "/metas", label: "Metas", icon: ChartColumnIncreasing, mobile: false, group: "Planejamento" },
+  { href: "/relatorios", label: "Relatórios", icon: ChartNoAxesCombined, mobile: false, group: "Análises" },
   { href: "/configuracoes", label: "Ajustes", icon: Settings, mobile: true, group: "Conta" },
 ];

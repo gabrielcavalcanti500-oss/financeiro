@@ -1,7 +1,6 @@
 "use client";
 
 import { useTransition } from "react";
-import { Check } from "lucide-react";
 import { setTransactionPaid } from "@/app/(dashboard)/a-pagar/actions";
 
 export function PayButton({ id, type }: { id: string; type: "income" | "expense" }) {
@@ -20,10 +19,9 @@ export function PayButton({ id, type }: { id: string; type: "income" | "expense"
             onClick={handleClick}
             disabled={pending}
             aria-label={label}
-            className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 text-xs font-semibold text-white transition hover:bg-green-700 active:scale-95 disabled:opacity-60 sm:px-4"
+            className="flex h-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 px-3.5 text-[11px] font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-60 sm:h-9 sm:px-4 sm:text-xs"
         >
-            <Check className="h-4 w-4" strokeWidth={2.5} />
-            <span className="hidden sm:inline">{pending ? "..." : label}</span>
+            {pending ? "..." : label}
         </button>
     );
 }

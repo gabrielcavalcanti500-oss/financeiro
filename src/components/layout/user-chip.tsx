@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export async function UserChip() {
@@ -15,12 +16,17 @@ export async function UserChip() {
     return (
         <Link
             href="/configuracoes"
-            className="flex items-center gap-2 rounded-full border border-gray-200/80 bg-white py-1 pl-1 pr-1 shadow-sm transition hover:bg-gray-100 active:scale-95 md:pr-3 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800"
+            className="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 py-1 pl-1 pr-1 shadow-[0_10px_28px_-16px_rgba(6,78,59,0.45)] transition hover:bg-white active:scale-95 md:pr-2.5 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800"
         >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-green-500 to-emerald-700 text-sm font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-green-600 text-sm font-bold text-white">
                 {initial}
             </span>
-            {firstName && <span className="hidden text-sm font-medium md:block">{firstName}</span>}
+            {firstName && (
+                <span className="hidden text-sm font-semibold text-slate-800 md:block dark:text-gray-100">
+                    {firstName}
+                </span>
+            )}
+            <ChevronDown className="hidden h-4 w-4 text-slate-500 md:block dark:text-gray-400" />
         </Link>
     );
 }

@@ -1,10 +1,20 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { ExpensesDonut, type DonutItem } from "@/components/charts/expenses-donut";
+import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { formatDateBR } from "@/lib/finance/dates";
 import { formatBRL, percentChange, sumMoney } from "@/lib/finance/money";
 import { panelClass } from "@/lib/ui/form-styles";
+import { ReportHero } from "./report-hero";
+import { Variation } from "./report-variation";
 
 export type CategoryTotal = { name: string; color: string; value: number };
 export type TopExpense = {
@@ -13,6 +23,7 @@ export type TopExpense = {
   amount: number;
   date: string;
   category: string;
+  color: string;
 };
 
 type Props = {
@@ -23,34 +34,41 @@ type Props = {
   expenseCategories: DonutItem[];
   incomeCategories: CategoryTotal[];
   topExpenses: TopExpense[];
+  evolution: MonthlyPoint[];
 };
 
-function Variation({
-  current,
-  previous,
-  goodWhenUp,
-  onDark = false,
-}: {
-  current: number;
-  previous: number;
-  goodWhenUp: boolean;
-  onDark?: boolean;
-}) {
-  const muted = onDark ? "text-white/70" : "text-gray-500";
+function HeroDelta({ current, previous }: { current: number; previous: number }) {
   const change = percentChange(current, previous);
   if (change === null) {
-    return <p className={`mt-1 text-xs ${muted}`}>Sem comparação com o mês anterior</p>;
+    return (
+      <span className="inline-flex items-center rounded-full bg-black/15 px-3 py-1.5 text-xs font-medium text-white/85">
+        Sem comparação com o mês anterior
+      </span>
+    );
   }
   if (Math.round(change) === 0) {
-    return <p className={`mt-1 text-xs ${muted}`}>Igual ao mês anterior</p>;
+    return (
+      <span className="inline-flex items-center rounded-full bg-black/15 px-3 py-1.5 text-xs font-medium text-white/85">
+        Igual ao mês anterior
+      </span>
+    );
   }
   const up = change > 0;
-  const good = up === goodWhenUp;
-  const color = onDark ? "text-white" : good ? "text-green-600" : "text-red-600";
+  const Icon = up ? TrendingUp : TrendingDown;
   return (
-    <p className={`mt-1 text-xs font-medium ${color}`}>
-      {up ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% vs mês anterior
-    </p>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${up
+        ? "bg-white/20 text-white"
+        : "bg-black/25 text-white"
+        }`}
+    >
+      <Icon className="h-3.5 w-3.5" />
+      <span className="tabular-nums">
+        {up ? "+" : "−"}
+        {Math.abs(change).toFixed(0)}%
+      </span>
+      <span className="font-medium opacity-80">vs mês anterior</span>
+    </span>
   );
 }
 
@@ -62,30 +80,56 @@ export function MonthlyReport({
   expenseCategories,
   incomeCategories,
   topExpenses,
+  evolution,
 }: Props) {
   const result = sumMoney([income, -expense]);
   const prevResult = sumMoney([prevIncome, -prevExpense]);
   const incomeTotalCents = incomeCategories.reduce((acc, c) => acc + Math.round(c.value * 100), 0);
   const positive = result >= 0;
+  const savingsRate = income > 0 ? (result / income) * 100 : null;
+  const largestCategory = expenseCategories[0];
+  const hasEvolution = evolution.some((p) => p.receitas > 0 || p.despesas > 0);
 
   return (
     <div className="space-y-5">
-      <section
-        className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${positive
-          ? "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
-          : "bg-linear-to-br from-red-600 to-rose-700"
-          }`}
-      >
-        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
-        <p className="relative text-sm font-medium text-white/80">Resultado do mês</p>
-        <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(result)}</p>
-        <div className="relative">
-          <Variation current={result} previous={prevResult} goodWhenUp onDark />
-        </div>
-      </section>
+      <ReportHero
+        label="Resultado do mês"
+        value={formatBRL(result)}
+        positive={positive}
+        badge={<HeroDelta current={result} previous={prevResult} />}
+        footer={
+          <div className="grid grid-cols-2 gap-4">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-white/60">
+                Taxa de poupança
+              </p>
+              <p className={`mt-1 text-sm font-semibold tabular-nums ${savingsRate !== null && savingsRate < 0 ? "text-amber-200" : ""}`}>
+                {savingsRate !== null ? `${savingsRate.toFixed(0)}%` : "—"}
+              </p>
+              <p className="truncate text-xs text-white/70">
+                {savingsRate === null
+                  ? "Sem receitas no mês"
+                  : savingsRate < 0
+                    ? "gastou mais do que recebeu"
+                    : "das receitas ficou no mês"}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-white/60">
+                Maior categoria
+              </p>
+              <p className="mt-1 truncate text-sm font-semibold" title={largestCategory?.name}>
+                {largestCategory ? largestCategory.name : "—"}
+              </p>
+              <p className="truncate text-xs text-white/70">
+                {largestCategory ? formatBRL(largestCategory.value) : "Sem despesas pagas"}
+              </p>
+            </div>
+          </div>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
         <SummaryCard
           title="Receitas"
           value={formatBRL(income)}
@@ -103,8 +147,9 @@ export function MonthlyReport({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className={panelClass}>
+        <section className={`${panelClass} animate-fade-up`}>
           <h2 className="font-semibold">Despesas por categoria</h2>
+          <p className="text-xs text-gray-500">Onde seu dinheiro foi gasto</p>
           <div className="mt-3">
             {expenseCategories.length === 0 ? (
               <p className="py-10 text-center text-sm text-gray-500">Sem despesas pagas neste mês.</p>
@@ -114,8 +159,9 @@ export function MonthlyReport({
           </div>
         </section>
 
-        <section className={panelClass}>
+        <section className={`${panelClass} animate-fade-up`}>
           <h2 className="font-semibold">Receitas por categoria</h2>
+          <p className="text-xs text-gray-500">De onde veio seu dinheiro</p>
           {incomeCategories.length === 0 ? (
             <p className="py-10 text-center text-sm text-gray-500">Sem receitas pagas neste mês.</p>
           ) : (
@@ -152,33 +198,59 @@ export function MonthlyReport({
         </section>
       </div>
 
-      <section>
-        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Maiores despesas do mês</h2>
-        {topExpenses.length === 0 ? (
-          <p className="mt-2 rounded-3xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
-            Nenhuma despesa paga neste mês.
-          </p>
-        ) : (
-          <ul className="mt-2 divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-            {topExpenses.map((t, index) => (
-              <li key={t.id} className="flex items-center gap-3 p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{t.description}</p>
-                  <p className="truncate text-xs text-gray-500">
-                    {formatDateBR(t.date)} • {t.category}
-                  </p>
-                </div>
-                <span className="shrink-0 font-semibold tabular-nums text-red-600 dark:text-red-400">
-                  {formatBRL(t.amount)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={`${panelClass} animate-fade-up`}>
+          <h2 className="font-semibold">Evolução dos últimos 6 meses</h2>
+          <p className="text-xs text-gray-500">Receitas x despesas pagas</p>
+          <div className="mt-3">
+            {hasEvolution ? (
+              <MonthlyBars data={evolution} />
+            ) : (
+              <p className="py-20 text-center text-sm text-gray-500">
+                Sem movimentação paga nos últimos 6 meses.
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className={`${panelClass} animate-fade-up overflow-hidden`}>
+          <h2 className="font-semibold">Maiores despesas do mês</h2>
+          <p className="text-xs text-gray-500">As 5 maiores saídas pagas</p>
+          {topExpenses.length === 0 ? (
+            <p className="py-16 text-center text-sm text-gray-500">Nenhuma despesa paga neste mês.</p>
+          ) : (
+            <ul className="-mx-4 mt-2 divide-y divide-gray-100 dark:divide-gray-800 sm:-mx-5">
+              {topExpenses.map((t, index) => (
+                <li key={t.id}>
+                  <Link
+                    href={`/lancamentos/${t.id}/editar`}
+                    className="group flex items-center gap-3 px-4 py-3 transition hover:bg-gray-50 dark:hover:bg-gray-800/40 sm:px-5"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{t.description}</p>
+                      <p className="truncate text-xs text-gray-500">
+                        {formatDateBR(t.date)} •{" "}
+                        <span
+                          className="inline-block h-2 w-2 rounded-full align-middle"
+                          style={{ backgroundColor: t.color }}
+                        />{" "}
+                        {t.category}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-semibold tabular-nums text-red-600 dark:text-red-400">
+                      {formatBRL(t.amount)}
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-300 transition group-hover:text-gray-500 dark:text-gray-600 dark:group-hover:text-gray-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

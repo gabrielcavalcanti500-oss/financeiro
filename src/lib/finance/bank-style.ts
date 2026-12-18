@@ -2,7 +2,7 @@ export type Bank = { key: string; color: string; fg: string; initials: string };
 
 type Entry = Bank & { match: string[] };
 
-// Cores aproximadas das marcas. "key" é também o nome do arquivo de logo (public/banks/<key>.svg ou .png).
+// Cores aproximadas das marcas. "key" é também o nome do arquivo de logo (public/banks/<key>.png ou .svg).
 const BANKS: Entry[] = [
     { key: "nubank", match: ["nubank", "nu"], color: "#820AD1", fg: "#FFFFFF", initials: "Nu" },
     { key: "itau", match: ["itau", "itaucard", "itau unibanco"], color: "#EC7000", fg: "#FFFFFF", initials: "It" },

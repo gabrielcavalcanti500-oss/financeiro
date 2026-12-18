@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, CreditCard } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CreditCard, ReceiptText } from "lucide-react";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { formatDateBR } from "@/lib/finance/dates";
 import { formatBRL } from "@/lib/finance/money";
@@ -18,8 +18,8 @@ export type RecentTx = {
 const NEUTRAL_BUBBLE = "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
 
 const AMOUNT = {
-  income: { color: "text-green-600 dark:text-green-400", sign: "+" },
-  expense: { color: "text-red-600 dark:text-red-400", sign: "−" },
+  income: { color: "text-emerald-600 dark:text-emerald-400", sign: "+" },
+  expense: { color: "text-rose-500 dark:text-rose-400", sign: "−" },
   transfer: { color: "text-gray-500", sign: "" },
   card_payment: { color: "text-gray-500", sign: "−" },
 } as const;
@@ -28,8 +28,8 @@ function Bubble({ t }: { t: RecentTx }) {
   if (t.type === "transfer" || t.type === "card_payment") {
     const Icon = t.type === "transfer" ? ArrowLeftRight : CreditCard;
     return (
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${NEUTRAL_BUBBLE}`}>
-        <Icon className="h-5 w-5" />
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${NEUTRAL_BUBBLE}`}>
+        <Icon className="h-[1.1rem] w-[1.1rem]" />
       </span>
     );
   }
@@ -37,21 +37,30 @@ function Bubble({ t }: { t: RecentTx }) {
   const color = t.category?.color ?? "#94a3b8";
   return (
     <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-      style={{ backgroundColor: `${color}26`, color }}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+      style={{ backgroundColor: `${color}22`, color }}
     >
-      <Icon className="h-5 w-5" />
+      {/* eslint-disable-next-line react-hooks/static-components */}
+      <Icon className="h-[1.1rem] w-[1.1rem]" />
     </span>
   );
 }
 
 export function RecentTransactions({ items }: { items: RecentTx[] }) {
   return (
-    <section className={panelClass}>
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Últimos lançamentos</h2>
-        <Link href="/lancamentos" className="text-sm font-medium text-green-600 hover:underline">
-          Ver todos
+    <section className={`${panelClass} min-w-0 animate-fade-up`}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <ReceiptText className="h-[1.15rem] w-[1.15rem]" />
+          </span>
+          Últimos lançamentos
+        </h2>
+        <Link
+          href="/lancamentos"
+          className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-600 transition hover:text-emerald-700 hover:underline dark:text-emerald-400"
+        >
+          Ver todos <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -68,7 +77,7 @@ export function RecentTransactions({ items }: { items: RecentTx[] }) {
               <li key={t.id} className="flex items-center gap-3 py-3">
                 <Bubble t={t} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{t.description}</p>
+                  <p className="truncate text-sm font-medium">{t.description}</p>
                   <p className="truncate text-xs text-gray-500">
                     {formatDateBR(t.transaction_date)}
                     {showCategory && ` • ${t.category?.name ?? "Sem categoria"}`}
@@ -79,7 +88,7 @@ export function RecentTransactions({ items }: { items: RecentTx[] }) {
                     )}
                   </p>
                 </div>
-                <span className={`shrink-0 font-semibold tabular-nums ${a.color}`}>
+                <span className={`shrink-0 text-sm font-semibold tabular-nums ${a.color}`}>
                   {a.sign}
                   {formatBRL(Number(t.amount))}
                 </span>
@@ -90,4 +99,4 @@ export function RecentTransactions({ items }: { items: RecentTx[] }) {
       )}
     </section>
   );
-} 
+}

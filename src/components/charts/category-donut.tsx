@@ -6,25 +6,42 @@ import { formatBRL, sumMoney } from "@/lib/finance/money";
 export type DonutDatum = { name: string; value: number; color: string };
 
 export function CategoryDonut({ data }: { data: DonutDatum[] }) {
-    const total = sumMoney(data.map((d) => d.value));
+    // Ordena do maior para o menor e agrupa a cauda em "Outras" para a legenda caber ao lado.
+    const sorted = [...data].sort((a, b) => b.value - a.value);
+    const chartData: DonutDatum[] =
+        sorted.length > 5
+            ? [
+                ...sorted.slice(0, 4),
+                {
+                    name: "Outras",
+                    value: sumMoney(sorted.slice(4).map((d) => d.value)),
+                    color: "#94a3b8",
+                },
+            ]
+            : sorted;
+
+    const total = sumMoney(chartData.map((d) => d.value));
     const totalCents = Math.round(total * 100);
 
     return (
-        <div>
-            <div className="relative mx-auto h-52 w-52">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-4">
+            <div className="relative h-36 w-36 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <Pie
-                            data={data}
+                            data={chartData}
                             dataKey="value"
                             nameKey="name"
-                            innerRadius="68%"
+                            innerRadius="66%"
                             outerRadius="100%"
-                            paddingAngle={2}
-                            cornerRadius={6}
+                            paddingAngle={3}
+                            cornerRadius={8}
+                            startAngle={90}
+                            endAngle={-270}
                             stroke="none"
+                            isAnimationActive={false}
                         >
-                            {data.map((d) => (
+                            {chartData.map((d) => (
                                 <Cell key={d.name} fill={d.color} />
                             ))}
                         </Pie>
@@ -33,22 +50,23 @@ export function CategoryDonut({ data }: { data: DonutDatum[] }) {
                 </ResponsiveContainer>
 
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="text-xs font-medium text-gray-500">Total</p>
-                    <p className="text-base font-bold tabular-nums">{formatBRL(total)}</p>
+                    <p className="text-sm font-bold leading-tight tabular-nums">{formatBRL(total)}</p>
+                    <p className="text-[11px] font-medium text-gray-500">Total</p>
                 </div>
             </div>
 
-            <ul className="mt-4 flex flex-wrap justify-center gap-2">
-                {data.map((d) => {
+            <ul className="min-w-0 flex-1 space-y-2">
+                {chartData.map((d) => {
                     const percent = totalCents > 0 ? (Math.round(d.value * 100) / totalCents) * 100 : 0;
                     return (
-                        <li
-                            key={d.name}
-                            className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium dark:border-gray-700 dark:bg-gray-900"
-                        >
-                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: d.color }} />
-                            {d.name}
-                            <span className="text-gray-500">{percent.toFixed(0)}%</span>
+                        <li key={d.name} className="flex items-center gap-2 text-xs">
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
+                            <span className="min-w-0 flex-1 truncate font-medium text-slate-700 dark:text-gray-300">
+                                {d.name}
+                            </span>
+                            <span className="shrink-0 text-[11px] tabular-nums text-gray-500 dark:text-gray-400">
+                                {formatBRL(d.value)} · {percent.toFixed(0)}%
+                            </span>
                         </li>
                     );
                 })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { Plus } from "lucide-react";
 import { createAccount, type ActionState } from "@/app/(dashboard)/contas/actions";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/finance/labels";
 import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
@@ -40,10 +41,23 @@ export function NewAccountForm() {
         </div>
       </div>
 
-      {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-      {state.success && <p className="mt-3 text-sm text-green-600">Conta criada!</p>}
+      <p className="mt-3 text-xs text-gray-500">
+        O saldo inicial é quanto já existe na conta hoje. Você pode ajustar depois.
+      </p>
+
+      {state.error && (
+        <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/60 dark:text-red-400">
+          {state.error}
+        </p>
+      )}
+      {state.success && (
+        <p className="mt-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950/60 dark:text-green-400">
+          Conta criada!
+        </p>
+      )}
 
       <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
+        <Plus className="h-4 w-4" />
         {pending ? "Salvando..." : "Criar conta"}
       </button>
     </form>
