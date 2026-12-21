@@ -1,10 +1,26 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus } from "lucide-react";
+import {
+    ArrowDownRight,
+    ArrowLeftRight,
+    ArrowUpRight,
+    CalendarDays,
+    Check,
+    ChevronDown,
+    CircleCheck,
+    CreditCard,
+    Landmark,
+    Minus,
+    Plus,
+    StickyNote,
+    Tag,
+    type LucideIcon,
+} from "lucide-react";
 import { createLaunch, type ActionState } from "@/app/(dashboard)/lancamentos/actions";
+import { BankMark } from "@/components/ui/bank-mark";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import {
     addDaysISO,
@@ -14,11 +30,12 @@ import {
     invoiceMonthFor,
 } from "@/lib/finance/dates";
 import { PAYMENT_METHOD_LABELS } from "@/lib/finance/labels";
-import { formatBRL, parseMoney } from "@/lib/finance/money";
+import { formatBRL, maskMoneyInput, parseMoney } from "@/lib/finance/money";
+import { inputClass, labelClass, panelClass } from "@/lib/ui/form-styles";
 
 export type LaunchType = "expense" | "income" | "transfer" | "card";
 
-type Account = { id: string; name: string };
+type Account = { id: string; name: string; type?: string };
 type Category = { id: string; name: string; type: "income" | "expense"; color: string };
 type CardOption = { id: string; name: string; closing_day: number; due_day: number };
 
@@ -34,43 +51,58 @@ const initialState: ActionState = {};
 
 const TYPES: Record<
     LaunchType,
-    { label: string; tab: string; soft: string; amount: string; save: string }
+    {
+        label: string;
+        icon: LucideIcon;
+        tab: string;
+        amountCard: string;
+        amount: string;
+        amountLabel: string;
+    }
 > = {
     expense: {
         label: "Despesa",
-        tab: "bg-red-600 text-white",
-        soft: "bg-red-50 dark:bg-red-950/30",
-        amount: "text-red-600 dark:text-red-400",
-        save: "bg-red-600 hover:bg-red-700",
+        icon: ArrowDownRight,
+        tab: "bg-linear-to-br from-rose-500 to-red-600 text-white shadow-[0_10px_20px_-10px_rgba(225,29,72,0.7)]",
+        amountCard:
+            "border-rose-100 bg-linear-to-br from-rose-50 via-white to-white dark:border-rose-950/50 dark:from-rose-950/25 dark:via-gray-900 dark:to-gray-900",
+        amount: "text-rose-600 dark:text-rose-400",
+        amountLabel: "Valor da despesa",
     },
     income: {
         label: "Receita",
-        tab: "bg-green-600 text-white",
-        soft: "bg-green-50 dark:bg-green-950/30",
-        amount: "text-green-700 dark:text-green-400",
-        save: "bg-green-600 hover:bg-green-700",
+        icon: ArrowUpRight,
+        tab: "bg-linear-to-br from-emerald-500 to-green-600 text-white shadow-[0_10px_20px_-10px_rgba(5,150,105,0.65)]",
+        amountCard:
+            "border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-white dark:border-emerald-950/50 dark:from-emerald-950/25 dark:via-gray-900 dark:to-gray-900",
+        amount: "text-emerald-600 dark:text-emerald-400",
+        amountLabel: "Valor da receita",
     },
     transfer: {
         label: "Transferência",
-        tab: "bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900",
-        soft: "bg-gray-100 dark:bg-gray-800/60",
-        amount: "text-gray-700 dark:text-gray-200",
-        save: "bg-gray-800 hover:bg-gray-900 dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-white",
+        icon: ArrowLeftRight,
+        tab: "bg-linear-to-br from-slate-700 to-slate-900 text-white shadow-[0_10px_20px_-10px_rgba(15,23,42,0.6)]",
+        amountCard:
+            "border-slate-200 bg-linear-to-br from-slate-50 via-white to-white dark:border-gray-700 dark:from-gray-800/60 dark:via-gray-900 dark:to-gray-900",
+        amount: "text-slate-800 dark:text-gray-100",
+        amountLabel: "Valor da transferência",
     },
     card: {
         label: "Cartão",
-        tab: "bg-indigo-600 text-white",
-        soft: "bg-indigo-50 dark:bg-indigo-950/30",
+        icon: CreditCard,
+        tab: "bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-[0_10px_20px_-10px_rgba(79,70,229,0.7)]",
+        amountCard:
+            "border-indigo-100 bg-linear-to-br from-indigo-50 via-white to-white dark:border-indigo-950/50 dark:from-indigo-950/25 dark:via-gray-900 dark:to-gray-900",
         amount: "text-indigo-600 dark:text-indigo-400",
-        save: "bg-indigo-600 hover:bg-indigo-700",
+        amountLabel: "Valor total da compra",
     },
 };
 
 const TAB_ORDER: LaunchType[] = ["expense", "income", "transfer", "card"];
 const QUICK_INSTALLMENTS = [1, 2, 3, 6, 10, 12];
-
-const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950";
+const SCROLL_ROW = "flex gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+const ALERT =
+    "rounded-2xl border border-amber-200/70 bg-amber-50 px-3.5 py-3 text-sm text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-400";
 
 function Chip({
     selected,
@@ -79,16 +111,16 @@ function Chip({
 }: {
     selected: boolean;
     onClick: () => void;
-    children: React.ReactNode;
+    children: ReactNode;
 }) {
     return (
         <button
             type="button"
             onClick={onClick}
             aria-pressed={selected}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition active:scale-95 ${selected
-                ? "border-green-600 bg-green-600 text-white"
-                : "border-gray-200 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition active:scale-95 ${selected
+                ? "border-emerald-600 bg-emerald-600 text-white shadow-[0_8px_18px_-10px_rgba(5,150,105,0.85)]"
+                : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-900 dark:hover:bg-gray-800"
                 }`}
         >
             {children}
@@ -96,12 +128,23 @@ function Chip({
     );
 }
 
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
+function Section({
+    label,
+    icon: Icon,
+    children,
+}: {
+    label: string;
+    icon?: LucideIcon;
+    children: ReactNode;
+}) {
     return (
-        <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
-            <div className="mt-2">{children}</div>
-        </div>
+        <section className="mt-5 min-w-0">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                {Icon && <Icon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
+                {label}
+            </p>
+            {children}
+        </section>
     );
 }
 
@@ -194,7 +237,7 @@ function LaunchFormInner({
     const noCards = isCard && cards.length === 0;
 
     return (
-        <form action={handleAction} className="mx-auto w-full max-w-xl">
+        <form action={handleAction} className="mx-auto w-full max-w-2xl">
             <input type="hidden" name="type" value={type} />
             <input type="hidden" name="date" value={date} />
             {!isCard && <input type="hidden" name="account_id" value={accountId} />}
@@ -207,258 +250,349 @@ function LaunchFormInner({
             )}
             {!isTransfer && <input type="hidden" name="category_id" value={categoryId} />}
 
-            {/* Tipo */}
-            <div className="grid grid-cols-4 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-gray-800">
-                {TAB_ORDER.map((value) => (
-                    <button
-                        key={value}
-                        type="button"
-                        onClick={() => changeType(value)}
-                        className={`rounded-xl px-1 py-2.5 text-xs font-semibold transition sm:text-sm ${type === value ? TYPES[value].tab : "text-gray-600 dark:text-gray-400"
-                            }`}
-                    >
-                        {TYPES[value].label}
-                    </button>
-                ))}
-            </div>
-
-            {/* Valor */}
-            <div className={`mt-4 rounded-3xl p-6 text-center ${style.soft}`}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {isCard ? "Valor total da compra" : "Valor"}
-                </p>
-                <div className="mt-2 flex items-baseline justify-center gap-2">
-                    <span className="text-xl font-semibold text-gray-400">R$</span>
-                    <input
-                        name="amount"
-                        value={amountText}
-                        onChange={(e) => setAmountText(e.target.value.replace(/[^0-9.,]/g, ""))}
-                        inputMode="decimal"
-                        placeholder="0,00"
-                        aria-label="Valor"
-                        autoFocus
-                        className={`w-52 bg-transparent text-center text-5xl! font-bold tracking-tight outline-none placeholder:text-gray-300 dark:placeholder:text-gray-600 ${style.amount}`}
-                    />
+            <div className={`${panelClass} min-w-0`}>
+                {/* Tipo */}
+                <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100/80 p-1.5 dark:bg-gray-800/70">
+                    {TAB_ORDER.map((value) => {
+                        const opt = TYPES[value];
+                        const Icon = opt.icon;
+                        const active = type === value;
+                        return (
+                            <button
+                                key={value}
+                                type="button"
+                                onClick={() => changeType(value)}
+                                aria-pressed={active}
+                                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10.5px] font-semibold leading-tight tracking-tight transition-all active:scale-[0.98] sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-xs ${active
+                                    ? opt.tab
+                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                                    }`}
+                            >
+                                <Icon className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+                                <span className="max-w-full truncate">{opt.label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
-                {installmentInfo && <p className="mt-2 text-sm font-medium text-gray-600 dark:text-gray-300">{installmentInfo}</p>}
-            </div>
 
-            <input
-                name="description"
-                maxLength={100}
-                placeholder={`Descrição (opcional, padrão: ${fallbackDescription})`}
-                className={`${inputClass} mt-4 py-3`}
-            />
-
-            {/* Data */}
-            <Section label={isCard ? "Data da compra" : "Data"}>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Chip selected={date === defaultDate} onClick={() => setDate(defaultDate)}>
-                        Hoje
-                    </Chip>
-                    <Chip selected={date === yesterday} onClick={() => setDate(yesterday)}>
-                        Ontem
-                    </Chip>
-                    <input
-                        type="date"
-                        value={date}
-                        onChange={(e) => e.target.value && setDate(e.target.value)}
-                        aria-label="Outra data"
-                        className="rounded-full border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                {/* Valor */}
+                <div
+                    className={`relative mt-4 overflow-hidden rounded-2xl border px-4 py-5 text-center sm:px-6 sm:py-6 ${style.amountCard}`}
+                >
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-white/60 blur-2xl dark:bg-white/5"
                     />
-                </div>
-            </Section>
-
-            {/* Conta / cartão */}
-            {isCard ? (
-                <Section label="Cartão">
-                    {noCards ? (
-                        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-                            Você ainda não tem cartão cadastrado.{" "}
-                            <Link href="/cartoes" className="font-medium underline">
-                                Cadastrar um cartão
-                            </Link>
-                        </p>
-                    ) : (
-                        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
-                            {cards.map((c) => (
-                                <Chip key={c.id} selected={c.id === cardId} onClick={() => setCardId(c.id)}>
-                                    {c.name}
-                                </Chip>
-                            ))}
-                        </div>
-                    )}
-                </Section>
-            ) : noAccounts ? (
-                <Section label="Conta">
-                    <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-                        Você ainda não tem conta.{" "}
-                        <Link href="/contas" className="font-medium underline">
-                            Criar uma conta
-                        </Link>
+                    <p className="relative text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                        {style.amountLabel}
                     </p>
+                    <div className="relative mt-1.5 flex items-baseline justify-center gap-2">
+                        <span className="text-xl font-semibold text-slate-400 dark:text-gray-500">R$</span>
+                        <input
+                            name="amount"
+                            value={amountText}
+                            onChange={(e) => setAmountText(maskMoneyInput(e.target.value))}
+                            onKeyDown={(e) => {
+                                if (
+                                    (e.key === "Backspace" || e.key === "Delete") &&
+                                    (amountText === "" || amountText === "0,00")
+                                ) {
+                                    e.preventDefault();
+                                    setAmountText("");
+                                }
+                            }}
+                            inputMode="numeric"
+                            autoComplete="off"
+                            placeholder="0,00"
+                            aria-label={style.amountLabel}
+                            autoFocus
+                            className={`w-full max-w-[13rem] bg-transparent text-center text-4xl! font-extrabold tracking-tight outline-none placeholder:text-slate-300 dark:placeholder:text-gray-600 sm:text-5xl! ${style.amount}`}
+                        />
+                    </div>
+                    {installmentInfo && (
+                        <p className="relative mt-2 inline-flex items-center rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm dark:bg-gray-900/70 dark:text-gray-300">
+                            {installmentInfo}
+                        </p>
+                    )}
+                </div>
+
+                {/* Descrição */}
+                <div className="mt-4">
+                    <label htmlFor="launch-description" className="sr-only">
+                        Descrição
+                    </label>
+                    <input
+                        id="launch-description"
+                        name="description"
+                        maxLength={100}
+                        placeholder="Descrição (opcional)"
+                        className={`${inputClass} mt-0 py-3`}
+                    />
+                    <p className="mt-1.5 px-1 text-[11px] text-slate-500 dark:text-gray-400">
+                        Se deixar em branco, usamos{" "}
+                        <span className="font-semibold text-slate-600 dark:text-gray-300">“{fallbackDescription}”</span>.
+                    </p>
+                </div>
+
+                {/* Data */}
+                <Section label={isCard ? "Data da compra" : "Data"} icon={CalendarDays}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Chip selected={date === defaultDate} onClick={() => setDate(defaultDate)}>
+                            Hoje
+                        </Chip>
+                        <Chip selected={date === yesterday} onClick={() => setDate(yesterday)}>
+                            Ontem
+                        </Chip>
+                        <input
+                            type="date"
+                            value={date}
+                            onChange={(e) => e.target.value && setDate(e.target.value)}
+                            aria-label="Outra data"
+                            className="min-h-10 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        />
+                    </div>
                 </Section>
-            ) : (
-                <>
-                    <Section label={isTransfer ? "De" : type === "income" ? "Recebe em" : "Paga com"}>
-                        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
-                            {accounts.map((a) => (
-                                <Chip key={a.id} selected={a.id === accountId} onClick={() => setAccountId(a.id)}>
-                                    {a.name}
+
+                {/* Conta / cartão */}
+                {isCard ? (
+                    <Section label="Cartão" icon={CreditCard}>
+                        {noCards ? (
+                            <p className={ALERT}>
+                                Você ainda não tem cartão cadastrado.{" "}
+                                <Link href="/cartoes" className="font-semibold underline underline-offset-2">
+                                    Cadastrar um cartão
+                                </Link>
+                            </p>
+                        ) : (
+                            <div className={SCROLL_ROW}>
+                                {cards.map((c) => (
+                                    <Chip key={c.id} selected={c.id === cardId} onClick={() => setCardId(c.id)}>
+                                        <BankMark name={c.name} size="xs" />
+                                        {c.name}
+                                    </Chip>
+                                ))}
+                            </div>
+                        )}
+                    </Section>
+                ) : noAccounts ? (
+                    <Section label="Conta" icon={Landmark}>
+                        <p className={ALERT}>
+                            Você ainda não tem conta.{" "}
+                            <Link href="/contas" className="font-semibold underline underline-offset-2">
+                                Criar uma conta
+                            </Link>
+                        </p>
+                    </Section>
+                ) : (
+                    <>
+                        <Section
+                            label={isTransfer ? "De" : type === "income" ? "Recebe em" : "Paga com"}
+                            icon={Landmark}
+                        >
+                            <div className={SCROLL_ROW}>
+                                {accounts.map((a) => (
+                                    <Chip key={a.id} selected={a.id === accountId} onClick={() => setAccountId(a.id)}>
+                                        <BankMark name={a.name} type={a.type} size="xs" />
+                                        {a.name}
+                                    </Chip>
+                                ))}
+                            </div>
+                        </Section>
+
+                        {isTransfer && (
+                            <Section label="Para" icon={Landmark}>
+                                {accounts.length < 2 ? (
+                                    <p className="text-sm text-slate-500 dark:text-gray-400">
+                                        Você precisa de pelo menos duas contas para transferir.
+                                    </p>
+                                ) : (
+                                    <div className={SCROLL_ROW}>
+                                        {accounts.map((a) => (
+                                            <Chip
+                                                key={a.id}
+                                                selected={a.id === toAccountId}
+                                                onClick={() => setToAccountId(a.id)}
+                                            >
+                                                <BankMark name={a.name} type={a.type} size="xs" />
+                                                {a.name}
+                                            </Chip>
+                                        ))}
+                                    </div>
+                                )}
+                                {toAccountId === accountId && accounts.length >= 2 && (
+                                    <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                                        A conta de destino deve ser diferente da origem.
+                                    </p>
+                                )}
+                            </Section>
+                        )}
+                    </>
+                )}
+
+                {/* Parcelas */}
+                {isCard && !noCards && (
+                    <Section label="Parcelas" icon={CreditCard}>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {QUICK_INSTALLMENTS.map((n) => (
+                                <Chip
+                                    key={n}
+                                    selected={installments === n}
+                                    onClick={() => setInstallments(n)}
+                                >
+                                    {n}x
                                 </Chip>
                             ))}
                         </div>
+                        <div className="mt-3 flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setInstallments((n) => Math.max(1, n - 1))}
+                                aria-label="Menos uma parcela"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                            >
+                                <Minus className="h-4 w-4" />
+                            </button>
+                            <span className="min-w-16 text-center text-base font-bold tabular-nums">
+                                {installments}x
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setInstallments((n) => Math.min(48, n + 1))}
+                                aria-label="Mais uma parcela"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                            >
+                                <Plus className="h-4 w-4" />
+                            </button>
+                        </div>
+                        {invoiceInfo && (
+                            <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-gray-950/50 dark:text-gray-400">
+                                {invoiceInfo}
+                            </p>
+                        )}
                     </Section>
+                )}
 
-                    {isTransfer && (
-                        <Section label="Para">
-                            {accounts.length < 2 ? (
-                                <p className="text-sm text-gray-500">Você precisa de pelo menos duas contas para transferir.</p>
-                            ) : (
-                                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
-                                    {accounts.map((a) => (
-                                        <Chip key={a.id} selected={a.id === toAccountId} onClick={() => setToAccountId(a.id)}>
-                                            {a.name}
-                                        </Chip>
-                                    ))}
-                                </div>
-                            )}
-                            {toAccountId === accountId && accounts.length >= 2 && (
-                                <p className="mt-2 text-xs text-red-600">A conta de destino deve ser diferente da origem.</p>
-                            )}
-                        </Section>
-                    )}
-                </>
-            )}
-
-            {/* Parcelas */}
-            {isCard && !noCards && (
-                <Section label="Parcelas">
-                    <div className="flex flex-wrap items-center gap-2">
-                        {QUICK_INSTALLMENTS.map((n) => (
-                            <Chip key={n} selected={installments === n} onClick={() => setInstallments(n)}>
-                                {n}x
-                            </Chip>
-                        ))}
-                    </div>
-                    <div className="mt-3 flex items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={() => setInstallments((n) => Math.max(1, n - 1))}
-                            aria-label="Menos uma parcela"
-                            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-700"
-                        >
-                            <Minus className="h-4 w-4" />
-                        </button>
-                        <span className="min-w-16 text-center font-semibold tabular-nums">{installments}x</span>
-                        <button
-                            type="button"
-                            onClick={() => setInstallments((n) => Math.min(48, n + 1))}
-                            aria-label="Mais uma parcela"
-                            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-700"
-                        >
-                            <Plus className="h-4 w-4" />
-                        </button>
-                    </div>
-                    {invoiceInfo && <p className="mt-3 text-xs text-gray-500">{invoiceInfo}</p>}
-                </Section>
-            )}
-
-            {/* Categoria */}
-            {!isTransfer && (
-                <Section label="Categoria">
-                    {categoryList.length === 0 ? (
-                        <p className="text-sm text-gray-500">
-                            Nenhuma categoria.{" "}
-                            <Link href="/categorias" className="font-medium text-green-600 underline">
-                                Criar categorias
-                            </Link>
-                        </p>
-                    ) : (
-                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                            {categoryList.map((c) => {
-                                const Icon = categoryIcon(c.name);
-                                const selected = c.id === categoryId;
-                                return (
-                                    <button
-                                        key={c.id}
-                                        type="button"
-                                        onClick={() => setCategoryId(selected ? "" : c.id)}
-                                        aria-pressed={selected}
-                                        className={`relative flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center text-xs font-medium transition active:scale-95 ${selected
-                                            ? "border-green-600 bg-green-50 dark:bg-green-950/40"
-                                            : "border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
-                                            }`}
-                                    >
-                                        {selected && (
-                                            <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-green-600 text-white">
-                                                <Check className="h-3 w-3" strokeWidth={3} />
-                                            </span>
-                                        )}
-                                        <span
-                                            className="flex h-10 w-10 items-center justify-center rounded-full"
-                                            style={{ backgroundColor: `${c.color}26`, color: c.color }}
+                {/* Categoria */}
+                {!isTransfer && (
+                    <Section label="Categoria" icon={Tag}>
+                        {categoryList.length === 0 ? (
+                            <p className="text-sm text-slate-500 dark:text-gray-400">
+                                Nenhuma categoria.{" "}
+                                <Link
+                                    href="/categorias"
+                                    className="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400"
+                                >
+                                    Criar categorias
+                                </Link>
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                                {categoryList.map((c) => {
+                                    const Icon = categoryIcon(c.name);
+                                    const selected = c.id === categoryId;
+                                    return (
+                                        <button
+                                            key={c.id}
+                                            type="button"
+                                            onClick={() => setCategoryId(selected ? "" : c.id)}
+                                            aria-pressed={selected}
+                                            className={`relative flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center text-[11px] font-medium transition active:scale-95 sm:p-3 sm:text-xs ${selected
+                                                ? "border-emerald-500 bg-emerald-50/80 shadow-[0_10px_22px_-16px_rgba(5,150,105,0.7)] dark:border-emerald-500/70 dark:bg-emerald-950/35"
+                                                : "border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50/30 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900 dark:hover:bg-gray-800/60"
+                                                }`}
                                         >
-                                            <Icon className="h-5 w-5" />
-                                        </span>
-                                        <span className="w-full truncate">{c.name}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
-                </Section>
-            )}
+                                            {selected && (
+                                                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
+                                                    <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+                                                </span>
+                                            )}
+                                            <span
+                                                className="flex h-10 w-10 items-center justify-center rounded-full"
+                                                style={{ backgroundColor: `${c.color}22`, color: c.color }}
+                                            >
+                                                <Icon className="h-5 w-5" />
+                                            </span>
+                                            <span className="w-full truncate">{c.name}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </Section>
+                )}
 
-            {/* Mais detalhes */}
-            <details className="mt-6 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                <summary className="cursor-pointer text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Mais detalhes
-                </summary>
-                <div className="mt-4 space-y-4">
-                    {!isCard && (
+                {/* Mais detalhes */}
+                <details className="group mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/60 dark:border-gray-800 dark:bg-gray-950/40">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400 [&::-webkit-details-marker]:hidden">
+                        <span className="flex items-center gap-2">
+                            <StickyNote className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            Mais detalhes
+                        </span>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+                    </summary>
+                    <div className="space-y-3.5 border-t border-slate-200/70 px-4 pb-4 pt-4 dark:border-gray-800">
+                        {!isCard && (
+                            <div>
+                                <label htmlFor="launch-payment" className={labelClass}>
+                                    Forma de pagamento
+                                </label>
+                                <select
+                                    id="launch-payment"
+                                    name="payment_method"
+                                    defaultValue=""
+                                    className={inputClass}
+                                >
+                                    <option value="">Não informar</option>
+                                    {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                         <div>
-                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Forma de pagamento</label>
-                            <select name="payment_method" defaultValue="" className={inputClass}>
-                                <option value="">Não informar</option>
-                                {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                        {label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
-                    <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Observações</label>
-                        <input name="notes" maxLength={500} placeholder="Opcional" className={inputClass} />
-                    </div>
-                    {!isCard && (
-                        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <label htmlFor="launch-notes" className={labelClass}>
+                                Observações
+                            </label>
                             <input
-                                type="checkbox"
-                                name="paid"
-                                checked={paid}
-                                onChange={(e) => setPaid(e.target.checked)}
-                                className="h-4 w-4 accent-green-600"
+                                id="launch-notes"
+                                name="notes"
+                                maxLength={500}
+                                placeholder="Opcional"
+                                className={inputClass}
                             />
-                            Já foi {type === "income" ? "recebido" : isTransfer ? "realizado" : "pago"}
-                        </label>
-                    )}
-                </div>
-            </details>
+                        </div>
+                        {!isCard && (
+                            <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-300">
+                                <input
+                                    type="checkbox"
+                                    name="paid"
+                                    checked={paid}
+                                    onChange={(e) => setPaid(e.target.checked)}
+                                    className="h-4 w-4 accent-emerald-600"
+                                />
+                                Já foi {type === "income" ? "recebido" : isTransfer ? "realizado" : "pago"}
+                            </label>
+                        )}
+                    </div>
+                </details>
 
-            {/* Barra de salvar (fixa no rodapé no celular) */}
-            <div className="sticky bottom-0 -mx-4 mt-6 bg-gray-50/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl dark:bg-gray-950/90 md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
-                {state.error && <p className="mb-2 text-sm text-red-600">{state.error}</p>}
-                <div className="flex gap-2">
+                {state.error && (
+                    <p className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+                        {state.error}
+                    </p>
+                )}
+
+                {/* Barra de salvar (gruda no rodapé durante a rolagem) */}
+                <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mt-5 flex gap-2 rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-[0_18px_40px_-22px_rgba(6,78,59,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/90">
                     <button
                         type="submit"
                         disabled={!canSave || pending}
                         onClick={() => {
                             intentRef.current = "close";
                         }}
-                        className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-white transition disabled:opacity-50 ${style.save}`}
+                        className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-[0_12px_25px_-14px_rgba(5,150,105,0.9)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
                     >
                         {pending ? "Salvando..." : isCard ? "Salvar compra" : "Salvar"}
                     </button>
@@ -468,7 +602,7 @@ function LaunchFormInner({
                         onClick={() => {
                             intentRef.current = "again";
                         }}
-                        className="rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold transition hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                        className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
                         Salvar e novo
                     </button>
@@ -500,9 +634,10 @@ export function QuickLaunchForm(props: Props) {
     return (
         <div>
             {flash && (
-                <p className="mx-auto mb-3 max-w-xl rounded-xl bg-green-50 p-3 text-center text-sm font-medium text-green-700 dark:bg-green-950 dark:text-green-400">
+                <div className="animate-fade-up mx-auto mb-3 flex max-w-2xl items-center justify-center gap-2 rounded-2xl border border-emerald-200/70 bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <CircleCheck className="h-4 w-4 shrink-0" />
                     Lançamento salvo! Pode lançar o próximo.
-                </p>
+                </div>
             )}
             <LaunchFormInner key={resetCount} {...props} onAgain={handleAgain} onSaved={handleSaved} />
         </div>

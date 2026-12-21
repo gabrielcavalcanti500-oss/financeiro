@@ -129,6 +129,43 @@ export async function createRecurring(_prev: ActionState, formData: FormData): P
     return { success: true };
 }
 
+/** Pausa ou retoma uma conta fixa. Ao pausar, remove as cobranças futuras ainda pendentes. */
+export async function setRecurringActive(id: string, active: boolean): Promise<ActionState> {
+    if (!idSchema.safeParse(id).success) return { error: "Conta fixa inválida." };
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from("recurring_transactions")
+        .update({ is_active: active })
+        .eq("id", id)
+        .select("id");
+
+    if (error) {
+        console.error("setRecurringActive:", error.code, error.message);
+        return { error: "Não foi possível atualizar a conta fixa." };
+    }
+    if (!data || data.length === 0) return { error: "Conta fixa não encontrada." };
+
+    if (!active) {
+        // Pausar também limpa o que ainda não foi pago deste mês em diante.
+        const now = new Date();
+        const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+        const { error: deleteError } = await supabase
+            .from("transactions")
+            .delete()
+            .eq("recurring_id", id)
+            .eq("status", "pending")
+            .is("card_id", null)
+            .gte("transaction_date", monthStart);
+        if (deleteError) console.error("setRecurringActive/delete:", deleteError.code, deleteError.message);
+    } else {
+        await ensureRecurring(supabase);
+    }
+
+    revalidateAll();
+    return { success: true };
+}
+
 export async function deleteRecurring(id: string): Promise<ActionState> {
     if (!idSchema.safeParse(id).success) return { error: "Conta fixa inválida." };
 

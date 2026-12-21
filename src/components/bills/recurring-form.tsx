@@ -2,7 +2,16 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import {
+    ArrowDownRight,
+    ArrowUpRight,
+    CreditCard,
+    Landmark,
+    LoaderCircle,
+    type LucideIcon,
+} from "lucide-react";
 import { createRecurring, type ActionState } from "@/app/(dashboard)/a-pagar/actions";
+import { maskMoneyInput } from "@/lib/finance/money";
 import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
 
 type Option = { id: string; name: string };
@@ -17,24 +26,32 @@ function Segmented<T extends string>({
 }: {
     value: T;
     onChange: (v: T) => void;
-    options: { value: T; label: string; active: string }[];
+    options: { value: T; label: string; active: string; icon?: LucideIcon }[];
 }) {
     return (
         <div
-            className="grid gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-gray-800"
+            className="grid gap-1 rounded-2xl bg-slate-100/80 p-1.5 dark:bg-gray-800/70"
             style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
         >
-            {options.map((o) => (
-                <button
-                    key={o.value}
-                    type="button"
-                    onClick={() => onChange(o.value)}
-                    className={`rounded-xl px-2 py-2.5 text-sm font-semibold transition ${value === o.value ? o.active : "text-gray-600 dark:text-gray-400"
-                        }`}
-                >
-                    {o.label}
-                </button>
-            ))}
+            {options.map((o) => {
+                const Icon = o.icon;
+                const active = value === o.value;
+                return (
+                    <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => onChange(o.value)}
+                        aria-pressed={active}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${active
+                            ? o.active
+                            : "text-slate-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-gray-200"
+                            }`}
+                    >
+                        {Icon && <Icon className="h-4 w-4 shrink-0" strokeWidth={2.3} />}
+                        {o.label}
+                    </button>
+                );
+            })}
         </div>
     );
 }
@@ -75,8 +92,20 @@ export function RecurringForm({
                         if (v === "income") setPayWith("account");
                     }}
                     options={[
-                        { value: "expense", label: "Despesa", active: "bg-red-600 text-white" },
-                        { value: "income", label: "Receita", active: "bg-green-600 text-white" },
+                        {
+                            value: "expense",
+                            label: "Despesa",
+                            icon: ArrowDownRight,
+                            active:
+                                "bg-linear-to-br from-rose-500 to-red-600 text-white shadow-[0_10px_20px_-10px_rgba(225,29,72,0.7)]",
+                        },
+                        {
+                            value: "income",
+                            label: "Receita",
+                            icon: ArrowUpRight,
+                            active:
+                                "bg-linear-to-br from-emerald-500 to-green-600 text-white shadow-[0_10px_20px_-10px_rgba(5,150,105,0.65)]",
+                        },
                     ]}
                 />
 
@@ -85,8 +114,18 @@ export function RecurringForm({
                         value={payWith}
                         onChange={setPayWith}
                         options={[
-                            { value: "account", label: "Em conta", active: "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50" },
-                            { value: "card", label: "No cartão", active: "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50" },
+                            {
+                                value: "account",
+                                label: "Em conta",
+                                icon: Landmark,
+                                active: "bg-white text-slate-800 shadow-sm dark:bg-gray-700 dark:text-gray-50",
+                            },
+                            {
+                                value: "card",
+                                label: "No cartão",
+                                icon: CreditCard,
+                                active: "bg-white text-slate-800 shadow-sm dark:bg-gray-700 dark:text-gray-50",
+                            },
                         ]}
                     />
                 )}
@@ -100,7 +139,22 @@ export function RecurringForm({
 
                 <div>
                     <label className={labelClass}>Valor</label>
-                    <input name="amount" required inputMode="decimal" placeholder="0,00" className={inputClass} />
+                    <div className="relative mt-1.5">
+                        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-semibold text-slate-400">
+                            R$
+                        </span>
+                        <input
+                            name="amount"
+                            required
+                            inputMode="numeric"
+                            autoComplete="off"
+                            placeholder="0,00"
+                            onChange={(e) => {
+                                e.currentTarget.value = maskMoneyInput(e.currentTarget.value);
+                            }}
+                            className={`${inputClass} mt-0 pl-9 tabular-nums`}
+                        />
+                    </div>
                 </div>
 
                 <div>
@@ -162,25 +216,34 @@ export function RecurringForm({
                 </div>
             </div>
 
-            <p className="mt-4 text-xs text-gray-500">
+            <p className="mt-4 rounded-2xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-gray-950/50 dark:text-gray-400">
                 {useCard
                     ? "A compra entra na fatura do cartão sozinha no dia da cobrança de cada mês."
                     : "Cria os lançamentos pendentes dos próximos meses. Eles só mexem no saldo quando você marcar como pago."}
             </p>
 
-            {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-            {state.success && <p className="mt-3 text-sm text-green-600">Conta fixa criada!</p>}
+            {state.error && (
+                <p className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+                    {state.error}
+                </p>
+            )}
+            {state.success && (
+                <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    Conta fixa criada!
+                </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                     type="submit"
                     disabled={pending || (type === "expense" && payWith === "account" && accounts.length === 0)}
-                    className={primaryButton}
+                    className={`${primaryButton} gap-2 shadow-[0_12px_25px_-14px_rgba(5,150,105,0.9)]`}
                 >
+                    {pending && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     {pending ? "Salvando..." : "Criar conta fixa"}
                 </button>
                 {accounts.length === 0 && (
-                    <Link href="/contas" className="text-sm font-medium text-green-600 underline">
+                    <Link href="/contas" className="text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
                         Criar uma conta
                     </Link>
                 )}

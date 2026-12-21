@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { LoaderCircle, Trash2 } from "lucide-react";
 import { deleteRecurring } from "@/app/(dashboard)/a-pagar/actions";
 
 export function DeleteRecurringButton({ id, name }: { id: string; name: string }) {
@@ -23,12 +23,13 @@ export function DeleteRecurringButton({ id, name }: { id: string; name: string }
 
     return (
         <button
+            type="button"
             onClick={handleClick}
             disabled={pending}
             aria-label={`Excluir ${name}`}
-            className="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 disabled:cursor-wait disabled:opacity-50 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 sm:h-9 sm:w-9"
         >
-            <Trash2 className="h-4 w-4" />
+            {pending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
         </button>
     );
 }

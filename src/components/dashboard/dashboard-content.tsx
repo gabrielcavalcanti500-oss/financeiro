@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowDownRight, ArrowUpRight, ChartColumnIncreasing } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChartColumnIncreasing, MoonStar, Sun, Sunrise } from "lucide-react";
 import { CategoryDonut, type DonutDatum } from "@/components/charts/category-donut";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import {
@@ -186,6 +186,7 @@ export async function DashboardContent() {
     )
   );
   const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+  const GreetingIcon = hour < 12 ? Sunrise : hour < 18 ? Sun : MoonStar;
   const firstName = (profileRes.data?.full_name ?? "").trim().split(/\s+/)[0];
 
   return (
@@ -193,9 +194,10 @@ export async function DashboardContent() {
       <header className="animate-fade-up flex items-center gap-4 pb-1 md:pr-56">
         <span
           aria-hidden
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100/80 text-[2rem] leading-none shadow-inner sm:h-16 sm:w-16 dark:bg-emerald-950/60"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-emerald-400 via-emerald-500 to-teal-600 text-white shadow-[0_14px_30px_-12px_rgba(5,150,105,0.7)] ring-1 ring-white/40 sm:h-16 sm:w-16"
         >
-          👋
+          <span className="pointer-events-none absolute -right-3 -top-3 h-8 w-8 rounded-full bg-white/25 blur-md" />
+          <GreetingIcon className="relative h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.9} />
         </span>
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[2rem]">

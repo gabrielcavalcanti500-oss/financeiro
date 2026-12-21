@@ -1,38 +1,59 @@
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 
-const GREEN = "#16a34a";
+// A arte original (1024x1024, fundo transparente) fica em src/assets/logo-master.png.
+// Este script gera a logo usada na interface e deriva os ícones do app/PWA.
+const MASTER = "src/assets/logo-master.png";
 
-// Desenho da carteira (ícone "wallet" do Lucide, grade de 24x24)
-const GLYPH =
-  '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>' +
-  '<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>';
+// A arte original tem uma margem transparente e ruído de baixa opacidade nas bordas.
+// Limpamos o ruído e recortamos a área do tile para os ícones.
+const TILE = { left: 60, top: 60, width: 904, height: 904 };
+// Recorte interno (sem cantos transparentes) para ícones "maskable" e iOS,
+// que precisam de fundo cheio.
+const FULL_BLEED = { left: 130, top: 130, width: 764, height: 764 };
 
-function buildSvg({ rounded, glyphPercent }) {
-  const scale = (64 * glyphPercent) / 24;
-  const offset = (64 - 24 * scale) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" ${rounded ? 'rx="14"' : ""} fill="${GREEN}"/>
-  <g transform="translate(${offset} ${offset}) scale(${scale})" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GLYPH}</g>
-</svg>`;
+function cleanMaster(input) {
+  for (let i = 0; i < input.length; i += 4) {
+    if (input[i + 3] < 16) {
+      input[i] = 0;
+      input[i + 1] = 0;
+      input[i + 2] = 0;
+      input[i + 3] = 0;
+    }
+  }
+  return input;
 }
 
-// "maskable" e iOS recortam as bordas por conta própria: fundo cheio e desenho menor,
-// para nada importante ser cortado.
+const { data, info } = await sharp(MASTER).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const master = await sharp(cleanMaster(data), {
+  raw: { width: info.width, height: info.height, channels: 4 },
+})
+  .png()
+  .toBuffer();
+
 const targets = [
-  { path: "public/icons/icon-192.png", size: 192, rounded: true, glyphPercent: 0.625 },
-  { path: "public/icons/icon-512.png", size: 512, rounded: true, glyphPercent: 0.625 },
-  { path: "public/icons/icon-maskable-512.png", size: 512, rounded: false, glyphPercent: 0.55 },
-  { path: "src/app/apple-icon.png", size: 180, rounded: false, glyphPercent: 0.6 },
+  { path: "public/icons/icon-192.png", size: 192, crop: TILE },
+  { path: "public/icons/icon-512.png", size: 512, crop: TILE },
+  { path: "public/icons/icon-maskable-512.png", size: 512, crop: FULL_BLEED },
+  { path: "src/app/icon.png", size: 256, crop: TILE },
+  { path: "src/app/apple-icon.png", size: 180, crop: FULL_BLEED },
 ];
 
 await mkdir("public/icons", { recursive: true });
 
 for (const t of targets) {
-  const svg = buildSvg(t);
-  await sharp(Buffer.from(svg), { density: (72 * t.size) / 64 })
-    .resize(t.size, t.size)
-    .png()
+  await sharp(master)
+    .extract(t.crop)
+    .resize(t.size, t.size, { fit: "cover" })
+    .png({ compressionLevel: 9 })
     .toFile(t.path);
   console.log("gerado:", t.path);
 }
+
+// Versão em alta resolução para a interface (exibida em PNG direto, sem passar
+// pelo otimizador com compressão lossy, para manter as bordas nítidas).
+await sharp(master)
+  .resize(256, 256, { fit: "contain", kernel: "lanczos3" })
+  .png({ compressionLevel: 9 })
+  .toFile("src/assets/logo.png");
+console.log("gerado: src/assets/logo.png");

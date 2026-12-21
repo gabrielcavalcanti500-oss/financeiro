@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeftRight, FileText, Plus, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import logo from "@/assets/logo.png";
+import { ArrowLeftRight, FileText, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { formatBRL } from "@/lib/finance/money";
 
 const ACTION =
@@ -118,9 +120,15 @@ export function HeroBalance({
 
             <div className="relative flex flex-col">
                 <div className="flex items-start gap-4 min-[1400px]:pr-[45%]">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-green-600 shadow-lg shadow-emerald-950/40 sm:h-16 sm:w-16">
-                        <Wallet className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.9} />
-                    </span>
+                    <Image
+                        src={logo}
+                        alt=""
+                        width={144}
+                        height={144}
+                        unoptimized
+                        loading="eager"
+                        className="h-16 w-16 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(4,50,41,0.4)] sm:h-[4.5rem] sm:w-[4.5rem]"
+                    />
                     <div className="min-w-0 pt-0.5">
                         <p className="text-sm font-medium text-emerald-50/85">Saldo total</p>
                         <p className="mt-0.5 truncate text-3xl font-bold tracking-tight tabular-nums sm:text-[2.15rem]">

@@ -16,7 +16,7 @@ export async function NewLaunchContent({
     const supabase = await createClient();
 
     const [accountsRes, categoriesRes, cardsRes] = await Promise.all([
-        supabase.from("financial_accounts").select("id, name").eq("is_archived", false).order("name"),
+        supabase.from("financial_accounts").select("id, name, type").eq("is_archived", false).order("name"),
         supabase.from("categories").select("id, name, type, color").order("name"),
         supabase.from("card_summary").select("card_id, name, closing_day, due_day").order("name"),
     ]);

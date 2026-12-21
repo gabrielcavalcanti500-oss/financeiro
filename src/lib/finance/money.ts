@@ -8,6 +8,23 @@ export function formatBRL(value: number): string {
 }
 
 /**
+ * Máscara de valor monetário enquanto o usuário digita (estilo banco):
+ * os dígitos entram como centavos e a vírgula/pontos aparecem sozinhos.
+ * Ex.: "120050" -> "1.200,50". Retorna "" quando não há dígitos.
+ */
+export function maskMoneyInput(input: string): string {
+  const digits = input
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "")
+    .slice(0, 13);
+  if (!digits) return "";
+
+  const padded = digits.padStart(3, "0");
+  const integer = padded.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${integer},${padded.slice(-2)}`;
+}
+
+/**
  * Converte texto digitado ("1.234,56", "45", "R$ 10,5") em string decimal
  * segura para o banco ("1234.56"). Retorna null se o formato for inválido.
  * Usamos string (e não number) para não passar por ponto flutuante.

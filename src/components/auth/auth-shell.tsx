@@ -1,4 +1,5 @@
-import { Wallet } from "lucide-react";
+import Image from "next/image";
+import logo from "@/assets/logo.png";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 
 export function AuthShell({
@@ -25,9 +26,15 @@ export function AuthShell({
 
             <div className="relative w-full max-w-sm">
                 <div className="flex flex-col items-center text-center">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-green-500 to-emerald-700 text-white shadow-lg shadow-green-900/20">
-                        <Wallet className="h-7 w-7" />
-                    </span>
+                    <Image
+                        src={logo}
+                        alt=""
+                        width={160}
+                        height={160}
+                        unoptimized
+                        loading="eager"
+                        className="h-16 w-16 rounded-2xl object-contain drop-shadow-[0_12px_22px_rgba(6,78,59,0.28)]"
+                    />
                     <p className="mt-3 text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50">{APP_NAME}</p>
                     <p className="mt-1 text-sm text-gray-500">{APP_DESCRIPTION}</p>
                 </div>
