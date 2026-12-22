@@ -311,7 +311,7 @@ export async function CardDetail({
                           <span className="shrink-0 font-semibold tabular-nums text-red-600 dark:text-red-400">
                             −{formatBRL(Number(t.amount))}
                           </span>
-                          {t.purchase_group_id && (
+                          {t.purchase_group_id ? (
                             <div className="flex shrink-0 items-center">
                               <Link
                                 href={`/cartoes/compra/${t.purchase_group_id}/editar`}
@@ -321,6 +321,10 @@ export async function CardDetail({
                                 <Pencil className="h-4 w-4" />
                               </Link>
                               <DeletePurchaseButton groupId={t.purchase_group_id} />
+                            </div>
+                          ) : (
+                            <div className="flex shrink-0 items-center">
+                              <DeleteTransactionButton id={t.id} />
                             </div>
                           )}
                         </li>

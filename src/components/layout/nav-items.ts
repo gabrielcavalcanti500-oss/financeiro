@@ -4,6 +4,7 @@ import {
   ChartColumnIncreasing,
   ChartNoAxesCombined,
   CreditCard,
+  FileUp,
   Home,
   Settings,
   Tags,
@@ -28,6 +29,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Início", icon: Home, mobile: true, group: "Principal" },
   { href: "/lancamentos", label: "Lançamentos", icon: ArrowLeftRight, mobile: true, group: "Principal" },
+  { href: "/importar", label: "Importar extrato", icon: FileUp, mobile: false, group: "Principal" },
   { href: "/cartoes", label: "Cartões", icon: CreditCard, mobile: true, group: "Dinheiro" },
   { href: "/a-pagar", label: "A pagar", icon: CalendarClock, mobile: false, group: "Principal" },
   { href: "/contas", label: "Contas", icon: Wallet, mobile: false, group: "Dinheiro" },

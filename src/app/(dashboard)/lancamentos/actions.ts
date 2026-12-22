@@ -110,6 +110,8 @@ function revalidateAll() {
   revalidatePath("/lancamentos");
   revalidatePath("/dashboard");
   revalidatePath("/contas");
+  revalidatePath("/cartoes");
+  revalidatePath("/cartoes/[id]", "page");
 }
 
 export async function createTransaction(

@@ -5,6 +5,7 @@ import { Collapsible } from "@/components/ui/collapsible";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
 import { panelClass } from "@/lib/ui/form-styles";
+import { ExportData } from "./export-data";
 import { ProfileForm } from "./profile-form";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -94,6 +95,8 @@ export async function SettingsContent() {
           <ThemeToggle />
         </div>
       </section>
+
+      <ExportData />
 
       <section>
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Atalhos</h2>
