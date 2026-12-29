@@ -91,7 +91,7 @@ async function buildBackup(supabase: Supabase, user: { id: string; email?: strin
     });
 
     return {
-        app: "financeiro",
+        app: "koin",
         version: 1,
         exportedAt: new Date().toISOString(),
         user: { id: user.id, email: user.email ?? null },
@@ -371,7 +371,7 @@ export async function GET(request: Request) {
             return fileResponse(
                 JSON.stringify(backup, null, 2),
                 "application/json; charset=utf-8",
-                `financeiro-backup-${date}.json`
+                `koin-backup-${date}.json`
             );
         }
 
@@ -379,7 +379,7 @@ export async function GET(request: Request) {
         return fileResponse(
             csv,
             "text/csv; charset=utf-8",
-            `financeiro-${CSV_FILE_SLUGS[dataset as CsvDataset]}-${date}.csv`
+            `koin-${CSV_FILE_SLUGS[dataset as CsvDataset]}-${date}.csv`
         );
     } catch (error) {
         console.error("export:", error);

@@ -17,9 +17,9 @@ export function SignOutButton() {
   return (
     <button
       onClick={handleSignOut}
-      className="flex w-full items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.99]"
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 text-xs font-bold text-rose-600 shadow-sm transition hover:border-rose-300 hover:bg-rose-100 active:scale-95 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 sm:text-sm"
     >
-      <LogOut className="h-5 w-5" />
+      <LogOut className="h-4 w-4" />
       Sair
     </button>
   );
