@@ -22,11 +22,12 @@ const accountSchema = z.object({
 
 const idSchema = z.string().uuid();
 
-// Contas afetam saldos, gráficos, orçamentos e relatórios.
+// Contas afetam saldos, gráficos, orçamentos, relatórios e o vínculo com cartões.
 function revalidateAll() {
-  for (const path of ["/contas", "/dashboard", "/lancamentos", "/orcamentos", "/relatorios"]) {
+  for (const path of ["/contas", "/cartoes", "/dashboard", "/lancamentos", "/orcamentos", "/relatorios"]) {
     revalidatePath(path);
   }
+  revalidatePath("/cartoes/[id]", "page");
 }
 
 export async function createAccount(

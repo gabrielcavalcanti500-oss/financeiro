@@ -16,6 +16,7 @@ import {
   todayISO,
 } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
+import { isMissingAccountLinkError } from "@/lib/supabase/schema-errors";
 import { createClient } from "@/lib/supabase/server";
 import { panelClass } from "@/lib/ui/form-styles";
 import { CardFace } from "./card-face";
@@ -77,21 +78,52 @@ export async function CardDetail({
 
   const supabase = await createClient();
 
+  type CardSummary = {
+    card_id: string;
+    name: string;
+    credit_limit: number | string;
+    closing_day: number;
+    due_day: number;
+    used: number | string;
+    available: number | string;
+    account_id: string | null;
+    account_name: string | null;
+  };
+
   const cardRes = await supabase
     .from("card_summary")
-    .select("card_id, name, credit_limit, closing_day, due_day, used, available")
+    .select("card_id, name, credit_limit, closing_day, due_day, used, available, account_id, account_name")
     .eq("card_id", id)
     .maybeSingle();
 
+  let card = cardRes.data as CardSummary | null;
   if (cardRes.error) {
-    console.error("cartao:", cardRes.error.code, cardRes.error.message);
-    return (
-      <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-        Não foi possível carregar o cartão.
-      </p>
-    );
+    if (!isMissingAccountLinkError(cardRes.error)) {
+      console.error("cartao:", cardRes.error.code, cardRes.error.message);
+      return (
+        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          Não foi possível carregar o cartão.
+        </p>
+      );
+    }
+    // Migration de vínculo ainda não aplicada: carrega o cartão sem a conta vinculada.
+    const fallback = await supabase
+      .from("card_summary")
+      .select("card_id, name, credit_limit, closing_day, due_day, used, available")
+      .eq("card_id", id)
+      .maybeSingle();
+    if (fallback.error) {
+      console.error("cartao:", fallback.error.code, fallback.error.message);
+      return (
+        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          Não foi possível carregar o cartão.
+        </p>
+      );
+    }
+    card = fallback.data
+      ? ({ ...fallback.data, account_id: null, account_name: null } as CardSummary)
+      : null;
   }
-  const card = cardRes.data;
   if (!card) notFound(); // não existe ou não é do usuário
 
   const today = todayISO();
@@ -102,7 +134,7 @@ export async function CardDetail({
   const { year, month } = valid ? { year: ano, month: mes } : invoiceMonthFor(today, card.closing_day);
 
   const [accountsRes, categoriesRes, invoicesRes, itemsRes, paymentsRes] = await Promise.all([
-    supabase.from("financial_accounts").select("id, name").eq("is_archived", false).order("name"),
+    supabase.from("financial_accounts").select("id, name, is_archived").order("name"),
     supabase.from("categories").select("id, name").eq("type", "expense").order("name"),
     supabase.from("card_invoices").select("card_id, invoice_year, invoice_month, total, paid").eq("card_id", id),
     supabase
@@ -139,6 +171,19 @@ export async function CardDetail({
   const items = (itemsRes.data ?? []) as unknown as Item[];
   const payments = (paymentsRes.data ?? []) as unknown as Payment[];
   const allInvoices = (invoicesRes.data ?? []) as InvoiceRow[];
+
+  const allAccounts = (accountsRes.data ?? []) as { id: string; name: string; is_archived: boolean }[];
+  const activeAccounts = allAccounts
+    .filter((a) => !a.is_archived)
+    .map((a) => ({ id: a.id, name: a.name }));
+  const editAccounts = allAccounts
+    .filter((a) => !a.is_archived || a.id === card.account_id)
+    .map((a) => ({ id: a.id, name: a.name, archived: a.is_archived }));
+  const defaultAccountId =
+    card.account_id && activeAccounts.some((a) => a.id === card.account_id) ? card.account_id : null;
+  const defaultAccountName = defaultAccountId
+    ? activeAccounts.find((a) => a.id === defaultAccountId)?.name ?? null
+    : null;
 
   // Fatura escolhida
   const current = allInvoices.find((i) => i.invoice_year === year && i.invoice_month === month);
@@ -190,15 +235,32 @@ export async function CardDetail({
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6">      {/* Cartão */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-1">        <CardFace
-        name={card.name}
-        closingDay={card.closing_day}
-        dueDay={card.due_day}
-        limit={Number(card.credit_limit)}
-        used={Number(card.used)}
-        available={Number(card.available)}
-        invoice={nextInvoice}
-      />
+      <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
+        <CardFace
+          name={card.name}
+          closingDay={card.closing_day}
+          dueDay={card.due_day}
+          limit={Number(card.credit_limit)}
+          used={Number(card.used)}
+          available={Number(card.available)}
+          invoice={nextInvoice}
+        />
+        {card.account_id && card.account_name ? (
+          <Link
+            href="/contas"
+            className="flex items-center gap-2 rounded-2xl border border-green-200/70 bg-green-50/70 px-3 py-2 text-xs font-medium text-green-700 transition hover:bg-green-100 dark:border-green-900 dark:bg-green-950/40 dark:text-green-400 dark:hover:bg-green-950"
+          >
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">
+              Conta vinculada: {card.account_name} · o saldo só muda ao pagar a fatura
+            </span>
+          </Link>
+        ) : (
+          <p className="flex items-center gap-2 rounded-2xl border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500 dark:border-gray-700">
+            <Wallet className="h-4 w-4 shrink-0" />
+            Sem conta vinculada. Escolha uma em “Editar cartão”.
+          </p>
+        )}
       </div>
 
       {/* Fatura (no PC, a coluna da direita) */}
@@ -233,7 +295,9 @@ export async function CardDetail({
               cardId={id}
               year={year}
               month={month}
-              accounts={(accountsRes.data ?? []) as { id: string; name: string }[]}
+              accounts={activeAccounts}
+              defaultAccountId={defaultAccountId}
+              defaultAccountName={defaultAccountName}
               defaultAmount={remaining.toFixed(2).replace(".", ",")}
               defaultDate={today}
             />
@@ -380,6 +444,8 @@ export async function CardDetail({
             creditLimit={Number(card.credit_limit)}
             closingDay={card.closing_day}
             dueDay={card.due_day}
+            accountId={card.account_id}
+            accounts={editAccounts}
           />
         </Collapsible>
       </div>

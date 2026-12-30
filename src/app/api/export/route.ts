@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { csvDate, csvMoney, csvMonth, toCsv, type CsvColumn } from "@/lib/export/csv";
 import { todayISO } from "@/lib/finance/dates";
 import { ACCOUNT_TYPE_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/finance/labels";
+import { isMissingAccountLinkError } from "@/lib/supabase/schema-errors";
 import { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -302,23 +303,39 @@ type CardCsvRow = {
     credit_limit: number | string;
     closing_day: number;
     due_day: number;
+    account?: RelationName;
 };
 
 async function buildCardsCsv(supabase: Supabase): Promise<string> {
-    const rows = await fetchAll<CardCsvRow>((from, to) =>
-        supabase
-            .from("credit_cards")
-            .select("name, credit_limit, closing_day, due_day")
-            .order("name", { ascending: true })
-            .order("id", { ascending: true })
-            .range(from, to)
-    );
+    let rows: CardCsvRow[];
+    try {
+        rows = await fetchAll<CardCsvRow>((from, to) =>
+            supabase
+                .from("credit_cards")
+                .select("name, credit_limit, closing_day, due_day, account:financial_accounts(name)")
+                .order("name", { ascending: true })
+                .order("id", { ascending: true })
+                .range(from, to)
+        );
+    } catch (error) {
+        if (!isMissingAccountLinkError(error as { code?: string | null; message?: string | null })) throw error;
+        // Migration de vínculo ainda não aplicada: exporta os cartões sem a coluna de conta.
+        rows = await fetchAll<CardCsvRow>((from, to) =>
+            supabase
+                .from("credit_cards")
+                .select("name, credit_limit, closing_day, due_day")
+                .order("name", { ascending: true })
+                .order("id", { ascending: true })
+                .range(from, to)
+        );
+    }
 
     const columns: CsvColumn<CardCsvRow>[] = [
         { header: "Nome", value: (row) => row.name },
         { header: "Limite", value: (row) => csvMoney(row.credit_limit) },
         { header: "Dia de fechamento", value: (row) => row.closing_day },
         { header: "Dia de vencimento", value: (row) => row.due_day },
+        { header: "Conta vinculada", value: (row) => relationName(row.account) },
     ];
 
     return toCsv(rows, columns);

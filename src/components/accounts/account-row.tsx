@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Archive, ArchiveRestore, Check, Pencil, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { Archive, ArchiveRestore, Check, CreditCard, Pencil, Trash2, X } from "lucide-react";
 import {
   deleteAccount,
   setAccountArchived,
@@ -22,6 +23,7 @@ type Props = {
   archived: boolean;
   /** Fatia desta conta no total (0 a 100), ou null quando não se aplica. */
   share: number | null;
+  cards: { id: string; name: string }[];
 };
 
 const TILE =
@@ -34,7 +36,7 @@ function toInput(value: number) {
   return value.toFixed(2).replace(".", ",");
 }
 
-export function AccountRow({ id, name, type, initialBalance, balance, archived, share }: Props) {
+export function AccountRow({ id, name, type, initialBalance, balance, archived, share, cards }: Props) {
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(name);
   const [draftType, setDraftType] = useState(type);
@@ -80,6 +82,14 @@ export function AccountRow({ id, name, type, initialBalance, balance, archived, 
   function remove() {
     setError(null);
     if (!window.confirm(`Excluir a conta "${name}"?`)) return;
+
+    if (cards.length > 0) {
+      const cardNote =
+        cards.length === 1
+          ? `O cartão "${cards[0].name}" continuará existindo, mas ficará sem conta vinculada.`
+          : `Os cartões ${cards.map((c) => `"${c.name}"`).join(", ")} continuarão existindo, mas ficarão sem conta vinculada.`;
+      if (!window.confirm(`${cardNote}\n\nContinuar?`)) return;
+    }
 
     startTransition(async () => {
       const first = await deleteAccount(id, false);
@@ -203,6 +213,26 @@ export function AccountRow({ id, name, type, initialBalance, balance, archived, 
             </p>
           </div>
         </div>
+
+        {cards.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500">
+              <CreditCard className="h-3.5 w-3.5" />
+              {cards.length === 1 ? "Cartão" : "Cartões"}
+            </span>
+            {cards.map((card) => (
+              <Link
+                key={card.id}
+                href={`/cartoes/${card.id}`}
+                title={`Abrir o cartão ${card.name}`}
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-green-200/70 bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700 transition hover:bg-green-100 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400 dark:hover:bg-green-950"
+              >
+                <CreditCard className="h-3 w-3 shrink-0" />
+                <span className="truncate">{card.name}</span>
+              </Link>
+            ))}
+          </div>
+        )}
 
         <div className="mt-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Saldo atual</p>

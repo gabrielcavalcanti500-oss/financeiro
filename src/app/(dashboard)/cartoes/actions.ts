@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isMissingAccountLinkError } from "@/lib/supabase/schema-errors";
 import { formatBRL, parseMoney } from "@/lib/finance/money";
 import { redirect } from "next/navigation";
 import { invoiceMonthFor } from "@/lib/finance/dates";
@@ -50,6 +51,7 @@ const cardSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome do cartão").max(40, "Nome muito longo"),
   closing_day: z.coerce.number().int("Dia inválido").min(1, "Fechamento: use um dia de 1 a 28").max(28, "Fechamento: use um dia de 1 a 28"),
   due_day: z.coerce.number().int("Dia inválido").min(1, "Vencimento: use um dia de 1 a 28").max(28, "Vencimento: use um dia de 1 a 28"),
+  account_id: z.string().uuid("Conta inválida").nullable(),
 });
 
 export async function createCard(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -57,6 +59,7 @@ export async function createCard(_prev: ActionState, formData: FormData): Promis
     name: formData.get("name"),
     closing_day: formData.get("closing_day"),
     due_day: formData.get("due_day"),
+    account_id: text(formData, "account_id") ?? null,
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -72,16 +75,34 @@ export async function createCard(_prev: ActionState, formData: FormData): Promis
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sessão expirada. Faça login novamente." };
 
-  const { error } = await supabase.from("credit_cards").insert({
+  const baseCard = {
     user_id: user.id, // sempre da sessão
     name: parsed.data.name,
     credit_limit: limit,
     closing_day: parsed.data.closing_day,
     due_day: parsed.data.due_day,
+  };
+  let { error } = await supabase.from("credit_cards").insert({
+    ...baseCard,
+    account_id: parsed.data.account_id,
   });
 
+  // Sem a migration, ainda permite criar o cartão sem vínculo.
+  if (error && isMissingAccountLinkError(error) && !parsed.data.account_id) {
+    ({ error } = await supabase.from("credit_cards").insert(baseCard));
+  }
+
   if (error) {
+    if (isMissingAccountLinkError(error)) {
+      return {
+        error:
+          "O vínculo com contas ainda não está disponível no banco. Aplique a migration 20261230000000_link_cards_to_accounts.sql.",
+      };
+    }
     if (error.code === "23505") return { error: "Já existe um cartão com esse nome." };
+    if (error.code === "23503" || error.code === "42501") {
+      return { error: "Conta vinculada não encontrada." };
+    }
     console.error("createCard:", error.code, error.message);
     return { error: "Não foi possível criar o cartão." };
   }
@@ -231,6 +252,7 @@ export async function updateCard(_prev: ActionState, formData: FormData): Promis
     name: formData.get("name"),
     closing_day: formData.get("closing_day"),
     due_day: formData.get("due_day"),
+    account_id: text(formData, "account_id") ?? null,
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -240,20 +262,40 @@ export async function updateCard(_prev: ActionState, formData: FormData): Promis
   }
 
   const supabase = await createClient();
+  const baseUpdate = {
+    name: parsed.data.name,
+    credit_limit: limit,
+    closing_day: parsed.data.closing_day,
+    due_day: parsed.data.due_day,
+  };
+
   // O RLS garante que só é possível alterar cartões do próprio usuário.
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("credit_cards")
-    .update({
-      name: parsed.data.name,
-      credit_limit: limit,
-      closing_day: parsed.data.closing_day,
-      due_day: parsed.data.due_day,
-    })
+    .update({ ...baseUpdate, account_id: parsed.data.account_id })
     .eq("id", id)
     .select("id");
 
+  // Sem a migration, ainda permite editar o cartão mantendo-o sem vínculo.
+  if (error && isMissingAccountLinkError(error) && !parsed.data.account_id) {
+    ({ data, error } = await supabase
+      .from("credit_cards")
+      .update(baseUpdate)
+      .eq("id", id)
+      .select("id"));
+  }
+
   if (error) {
+    if (isMissingAccountLinkError(error)) {
+      return {
+        error:
+          "O vínculo com contas ainda não está disponível no banco. Aplique a migration 20261230000000_link_cards_to_accounts.sql.",
+      };
+    }
     if (error.code === "23505") return { error: "Já existe um cartão com esse nome." };
+    if (error.code === "23503" || error.code === "42501") {
+      return { error: "Conta vinculada não encontrada." };
+    }
     console.error("updateCard:", error.code, error.message);
     return { error: "Não foi possível salvar o cartão." };
   }

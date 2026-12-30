@@ -13,6 +13,8 @@ export function PayInvoiceForm({
   year,
   month,
   accounts,
+  defaultAccountId,
+  defaultAccountName,
   defaultAmount,
   defaultDate,
 }: {
@@ -20,6 +22,8 @@ export function PayInvoiceForm({
   year: number;
   month: number;
   accounts: Account[];
+  defaultAccountId?: string | null;
+  defaultAccountName?: string | null;
   defaultAmount: string; // ex.: "350,00"
   defaultDate: string;
 }) {
@@ -38,7 +42,7 @@ export function PayInvoiceForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className={labelClass}>Pagar com a conta</label>
-          <select name="account_id" required defaultValue="" className={inputClass}>
+          <select name="account_id" required defaultValue={defaultAccountId ?? ""} className={inputClass}>
             <option value="" disabled>
               Selecione
             </option>
@@ -66,6 +70,13 @@ export function PayInvoiceForm({
           <input name="date" type="date" required defaultValue={defaultDate} className={inputClass} />
         </div>
       </div>
+
+      {defaultAccountName && (
+        <p className="mt-3 text-xs text-gray-500">
+          Conta vinculada ao cartão: <span className="font-medium text-gray-700 dark:text-gray-300">{defaultAccountName}</span>.
+          Ela já vem selecionada, mas você pode escolher outra.
+        </p>
+      )}
 
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
       {state.success && <p className="mt-3 text-sm text-green-600">Pagamento registrado!</p>}

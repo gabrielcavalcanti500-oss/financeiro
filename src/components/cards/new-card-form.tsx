@@ -6,7 +6,7 @@ import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
 
 const initialState: ActionState = {};
 
-export function NewCardForm() {
+export function NewCardForm({ accounts }: { accounts: { id: string; name: string }[] }) {
   const [state, formAction, pending] = useActionState(createCard, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -16,7 +16,7 @@ export function NewCardForm() {
 
   return (
     <form ref={formRef} action={formAction}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label className={labelClass}>Nome</label>
           <input name="name" required maxLength={40} placeholder="Ex.: Nubank" className={inputClass} />
@@ -33,7 +33,23 @@ export function NewCardForm() {
           <label className={labelClass}>Dia do vencimento</label>
           <input name="due_day" type="number" min={1} max={28} required placeholder="Ex.: 10" className={inputClass} />
         </div>
+        <div>
+          <label className={labelClass}>Conta vinculada</label>
+          <select name="account_id" defaultValue="" className={inputClass}>
+            <option value="">Nenhuma</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
+
+      <p className="mt-3 text-xs text-gray-500">
+        A conta vinculada já vem selecionada ao pagar a fatura. As compras no cartão não alteram o saldo
+        da conta: o saldo só muda quando o pagamento da fatura é registrado.
+      </p>
 
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
       {state.success && <p className="mt-3 text-sm text-green-600">Cartão criado!</p>}

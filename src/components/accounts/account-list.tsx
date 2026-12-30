@@ -3,6 +3,7 @@ import { Archive, Plus, Wallet } from "lucide-react";
 import { Collapsible } from "@/components/ui/collapsible";
 import { accountColor } from "@/lib/finance/account-style";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
+import { isMissingAccountLinkError } from "@/lib/supabase/schema-errors";
 import { createClient } from "@/lib/supabase/server";
 import { AccountRow } from "./account-row";
 import { NewAccountForm } from "./new-account-form";
@@ -21,17 +22,35 @@ export async function AccountList() {
   await connection();
 
   const supabase = await createClient();
-  const [accountsRes, balancesRes] = await Promise.all([
+  const [accountsRes, balancesRes, cardsRes] = await Promise.all([
     supabase
       .from("financial_accounts")
       .select("id, name, type, initial_balance, is_archived")
       .order("name"),
     supabase.from("account_balances").select("account_id, balance"),
+    supabase.from("credit_cards").select("id, name, account_id").order("name"),
   ]);
 
   if (accountsRes.error || balancesRes.error) {
     console.error("contas:", accountsRes.error ?? balancesRes.error);
     return <p className="text-sm text-red-600">Não foi possível carregar as contas.</p>;
+  }
+
+  let cardsData: { id: string; name: string; account_id?: string | null }[] = [];
+  if (cardsRes.error) {
+    if (!isMissingAccountLinkError(cardsRes.error)) {
+      console.error("contas: cartões:", cardsRes.error.code, cardsRes.error.message);
+      return <p className="text-sm text-red-600">Não foi possível carregar as contas.</p>;
+    }
+    // Migration de vínculo ainda não aplicada: exibe as contas normalmente, sem os cartões.
+    const fallback = await supabase.from("credit_cards").select("id, name").order("name");
+    if (fallback.error) {
+      console.error("contas: cartões:", fallback.error.code, fallback.error.message);
+      return <p className="text-sm text-red-600">Não foi possível carregar as contas.</p>;
+    }
+    cardsData = (fallback.data ?? []) as { id: string; name: string }[];
+  } else {
+    cardsData = (cardsRes.data ?? []) as { id: string; name: string; account_id: string | null }[];
   }
 
   const balanceById = new Map<string, number>(
@@ -40,6 +59,14 @@ export async function AccountList() {
       Number(b.balance),
     ])
   );
+
+  const cardsByAccount = new Map<string, { id: string; name: string }[]>();
+  for (const card of cardsData) {
+    if (!card.account_id) continue;
+    const list = cardsByAccount.get(card.account_id) ?? [];
+    list.push({ id: card.id, name: card.name });
+    cardsByAccount.set(card.account_id, list);
+  }
 
   const accounts = (accountsRes.data ?? []) as AccountData[];
   const active = accounts.filter((a) => !a.is_archived);
@@ -83,6 +110,7 @@ export async function AccountList() {
       balance={balanceOf(a)}
       archived={a.is_archived}
       share={shareOf(a)}
+      cards={cardsByAccount.get(a.id) ?? []}
     />
   );
 

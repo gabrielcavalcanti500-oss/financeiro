@@ -25,16 +25,17 @@ export async function CardList() {
   const supabase = await createClient();
   const today = todayISO();
 
-  const [cardsRes, invoicesRes] = await Promise.all([
+  const [cardsRes, invoicesRes, accountsRes] = await Promise.all([
     supabase
       .from("card_summary")
       .select("card_id, name, credit_limit, closing_day, due_day, used, available")
       .order("name"),
     supabase.from("card_invoices").select("card_id, invoice_year, invoice_month, total, paid"),
+    supabase.from("financial_accounts").select("id, name").eq("is_archived", false).order("name"),
   ]);
 
-  if (cardsRes.error || invoicesRes.error) {
-    const err = cardsRes.error ?? invoicesRes.error;
+  if (cardsRes.error || invoicesRes.error || accountsRes.error) {
+    const err = cardsRes.error ?? invoicesRes.error ?? accountsRes.error;
     console.error("cartoes:", err?.code, err?.message);
     return (
       <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -45,6 +46,7 @@ export async function CardList() {
 
   const cards = (cardsRes.data ?? []) as Row[];
   const invoices = (invoicesRes.data ?? []) as InvoiceRow[];
+  const accounts = (accountsRes.data ?? []) as { id: string; name: string }[];
 
   const rows = cards.map((c) => ({
     c,
@@ -163,7 +165,7 @@ export async function CardList() {
           Adicionar cartão
         </summary>
         <div className="border-t border-gray-100 p-4 dark:border-gray-800 sm:p-5">
-          <NewCardForm />
+          <NewCardForm accounts={accounts} />
         </div>
       </details>
     </div>

@@ -12,21 +12,25 @@ export function EditCardForm({
   creditLimit,
   closingDay,
   dueDay,
+  accountId,
+  accounts,
 }: {
   id: string;
   name: string;
   creditLimit: number;
   closingDay: number;
   dueDay: number;
+  accountId: string | null;
+  accounts: { id: string; name: string; archived?: boolean }[];
 }) {
   const [state, formAction, pending] = useActionState(updateCard, initialState);
 
   return (
     // key: após salvar, os campos recebem os valores atualizados
-    <form key={`${name}-${creditLimit}-${closingDay}-${dueDay}`} action={formAction}>
+    <form key={`${name}-${creditLimit}-${closingDay}-${dueDay}-${accountId ?? ""}`} action={formAction}>
       <input type="hidden" name="id" value={id} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label className={labelClass}>Nome</label>
           <input name="name" required maxLength={40} defaultValue={name} className={inputClass} />
@@ -48,11 +52,24 @@ export function EditCardForm({
           <label className={labelClass}>Dia do vencimento</label>
           <input name="due_day" type="number" min={1} max={28} required defaultValue={dueDay} className={inputClass} />
         </div>
+        <div>
+          <label className={labelClass}>Conta vinculada</label>
+          <select name="account_id" defaultValue={accountId ?? ""} className={inputClass}>
+            <option value="">Nenhuma</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+                {a.archived ? " (arquivada)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <p className="mt-3 text-xs text-gray-500">
-        Mudar fechamento ou vencimento vale para as compras novas: as já lançadas continuam nas mesmas
-        faturas. Nas faturas antigas, as datas exibidas passam a usar os dias novos.
+        A conta vinculada já vem selecionada ao pagar a fatura, mas o saldo só muda quando o pagamento
+        é registrado. Mudar fechamento ou vencimento vale para as compras novas: as já lançadas
+        continuam nas mesmas faturas. Nas faturas antigas, as datas exibidas passam a usar os dias novos.
       </p>
 
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
