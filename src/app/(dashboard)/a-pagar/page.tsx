@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarClock, Repeat } from "lucide-react";
+import { CalendarClock, Repeat } from "@/components/ui/icons";
 import { BillsContent } from "@/components/bills/bills-content";
 
 function BillsSkeleton() {
@@ -34,7 +34,7 @@ export default function APagarPage() {
                 </div>
                 <Link
                     href="/a-pagar/fixas"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-[0_10px_28px_-18px_rgba(6,78,59,0.45)] backdrop-blur transition hover:bg-white hover:text-emerald-800 active:scale-95 dark:border-gray-800 dark:bg-gray-900/90 dark:text-emerald-400 dark:hover:bg-gray-800 dark:hover:text-emerald-300"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-[0_10px_28px_-18px_rgba(15,50,95,0.45)] backdrop-blur transition hover:bg-white hover:text-emerald-800 active:scale-95 dark:border-gray-800 dark:bg-gray-900/90 dark:text-emerald-400 dark:hover:bg-gray-800 dark:hover:text-emerald-300"
                 >
                     <Repeat className="h-4 w-4" />
                     Contas fixas

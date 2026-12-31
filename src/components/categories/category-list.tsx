@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Plus, Tags } from "lucide-react";
+import { Plus, Tags } from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { createClient } from "@/lib/supabase/server";
 import { CategoryRow } from "./category-row";
@@ -55,7 +55,7 @@ export async function CategoryList() {
 
       {categories.length === 0 && (
         <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400">
             <Tags className="h-6 w-6" />
           </span>
           <p className="mt-3 font-semibold">Nenhuma categoria ainda</p>

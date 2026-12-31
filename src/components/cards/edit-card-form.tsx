@@ -30,7 +30,7 @@ export function EditCardForm({
     <form key={`${name}-${creditLimit}-${closingDay}-${dueDay}-${accountId ?? ""}`} action={formAction}>
       <input type="hidden" name="id" value={id} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Nome</label>
           <input name="name" required maxLength={40} defaultValue={name} className={inputClass} />
@@ -66,14 +66,22 @@ export function EditCardForm({
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mt-3 text-xs text-slate-500 dark:text-gray-400">
         A conta vinculada já vem selecionada ao pagar a fatura, mas o saldo só muda quando o pagamento
         é registrado. Mudar fechamento ou vencimento vale para as compras novas: as já lançadas
         continuam nas mesmas faturas. Nas faturas antigas, as datas exibidas passam a usar os dias novos.
       </p>
 
-      {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-      {state.success && <p className="mt-3 text-sm text-green-600">Cartão atualizado!</p>}
+      {state.error && (
+        <p className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+          {state.error}
+        </p>
+      )}
+      {state.success && (
+        <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+          Cartão atualizado!
+        </p>
+      )}
 
       <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
         {pending ? "Salvando..." : "Salvar alterações"}

@@ -25,11 +25,11 @@ export function TxMobileList({ groups, today }: { groups: DayGroup[]; today: str
                 return (
                     <section key={g.date}>
                         {/* O dia fica fixo no topo enquanto você rola a lista */}
-                        <h2 className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-5 -mx-4 flex items-center justify-between bg-gray-50/90 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 backdrop-blur md:-mx-8 md:px-9 dark:bg-gray-950/90">
+                        <h2 className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-5 -mx-4 flex items-center justify-between bg-[#f4f8fd]/90 px-5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 backdrop-blur md:top-[calc(3rem+env(safe-area-inset-top))] md:mx-0 md:rounded-xl md:px-3 dark:bg-[#0a1120]/90 dark:text-gray-400">
                             <span>{dayLabel(g.date, today)}</span>
                             {net !== 0 && (
                                 <span
-                                    className={`normal-case tabular-nums ${net > 0 ? "text-green-600 dark:text-green-400" : "text-gray-500"
+                                    className={`normal-case tabular-nums ${net > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-gray-400"
                                         }`}
                                 >
                                     {net > 0 ? "+" : "−"}
@@ -38,7 +38,7 @@ export function TxMobileList({ groups, today }: { groups: DayGroup[]; today: str
                             )}
                         </h2>
 
-                        <ul className="mt-1 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+                        <ul className="mt-1.5 divide-y divide-brand-950/[0.05] overflow-hidden rounded-[1.5rem] border border-brand-950/[0.06] bg-white/85 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.45)] backdrop-blur-xl dark:divide-white/[0.05] dark:border-white/[0.07] dark:bg-gray-900/80">
                             {g.items.map((t) => {
                                 const amount = AMOUNT_STYLE[t.type];
                                 const place = placeOf(t);
@@ -48,15 +48,15 @@ export function TxMobileList({ groups, today }: { groups: DayGroup[]; today: str
                                     <>
                                         <TxBubble t={t} />
                                         <div className="min-w-0 flex-1">
-                                            <p className="truncate font-medium">
+                                            <p className="truncate font-semibold">
                                                 {t.description}
                                                 {isInstallment(t) && (
-                                                    <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                                                    <span className="ml-2 rounded bg-brand-500/10 px-1.5 py-0.5 text-xs font-normal text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                                                         {t.installment_number}/{t.installments_count}
                                                     </span>
                                                 )}
                                             </p>
-                                            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-gray-500">
+                                            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-500 dark:text-gray-400">
                                                 {showsCategory(t) && (
                                                     <>
                                                         <span className="truncate">{t.category?.name ?? "Sem categoria"}</span>
@@ -72,7 +72,7 @@ export function TxMobileList({ groups, today }: { groups: DayGroup[]; today: str
                                                 )}
                                             </p>
                                         </div>
-                                        <span className={`shrink-0 font-semibold tabular-nums ${amount.color}`}>
+                                        <span className={`shrink-0 text-sm font-bold tabular-nums sm:text-base ${amount.color}`}>
                                             {amount.sign}
                                             {formatBRL(Number(t.amount))}
                                         </span>
@@ -90,7 +90,7 @@ export function TxMobileList({ groups, today }: { groups: DayGroup[]; today: str
                                             <Link
                                                 href={href}
                                                 aria-label={`Editar ${t.description}`}
-                                                className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 pr-2 transition hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                                                className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 pr-2 transition hover:bg-brand-50/50 dark:hover:bg-white/[0.04]"
                                             >
                                                 {content}
                                             </Link>

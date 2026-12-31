@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Check, Pencil, Plus, Settings2, Wallet } from "lucide-react";
+import { Check, Pencil, Plus, Settings2, Wallet } from "@/components/ui/icons";
 import { z } from "zod";
 import { DeleteTransactionButton } from "@/components/transactions/delete-transaction-button";
 import { Collapsible } from "@/components/ui/collapsible";
@@ -48,11 +48,11 @@ type Payment = {
 };
 
 const BADGE = {
-  gray: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
-  green: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400",
-  blue: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400",
-  amber: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400",
-  red: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400",
+  gray: "bg-white/10 text-sky-100",
+  green: "bg-emerald-400/25 text-emerald-100",
+  blue: "bg-sky-400/25 text-sky-100",
+  amber: "bg-amber-300/25 text-amber-100",
+  red: "bg-rose-400/25 text-rose-100",
 } as const;
 
 function invoiceStatus(today: string, closing: string, due: string, total: number, remaining: number) {
@@ -101,7 +101,7 @@ export async function CardDetail({
     if (!isMissingAccountLinkError(cardRes.error)) {
       console.error("cartao:", cardRes.error.code, cardRes.error.message);
       return (
-        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
           Não foi possível carregar o cartão.
         </p>
       );
@@ -115,7 +115,7 @@ export async function CardDetail({
     if (fallback.error) {
       console.error("cartao:", fallback.error.code, fallback.error.message);
       return (
-        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
           Não foi possível carregar o cartão.
         </p>
       );
@@ -162,7 +162,7 @@ export async function CardDetail({
   if (failed) {
     console.error("cartao detalhe:", failed.code, failed.message);
     return (
-      <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+      <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
         Não foi possível carregar a fatura.
       </p>
     );
@@ -234,7 +234,8 @@ export async function CardDetail({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6">      {/* Cartão */}
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6">
+      {/* Cartão */}
       <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
         <CardFace
           name={card.name}
@@ -248,16 +249,20 @@ export async function CardDetail({
         {card.account_id && card.account_name ? (
           <Link
             href="/contas"
-            className="flex items-center gap-2 rounded-2xl border border-green-200/70 bg-green-50/70 px-3 py-2 text-xs font-medium text-green-700 transition hover:bg-green-100 dark:border-green-900 dark:bg-green-950/40 dark:text-green-400 dark:hover:bg-green-950"
+            className="flex items-center gap-2 rounded-2xl border border-brand-950/[0.06] bg-brand-50/70 px-3.5 py-2.5 text-xs font-medium text-brand-700 backdrop-blur-xl transition hover:bg-brand-100/80 dark:border-brand-400/20 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/15"
           >
-            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-500/15">
+              <Wallet className="h-4 w-4 shrink-0" />
+            </span>
             <span className="min-w-0 flex-1 truncate">
               Conta vinculada: {card.account_name} · o saldo só muda ao pagar a fatura
             </span>
           </Link>
         ) : (
-          <p className="flex items-center gap-2 rounded-2xl border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500 dark:border-gray-700">
-            <Wallet className="h-4 w-4 shrink-0" />
+          <p className="flex items-center gap-2 rounded-2xl border border-dashed border-brand-950/15 bg-white/50 px-3.5 py-2.5 text-xs text-slate-500 backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.02] dark:text-gray-400">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-300">
+              <Wallet className="h-4 w-4 shrink-0" />
+            </span>
             Sem conta vinculada. Escolha uma em “Editar cartão”.
           </p>
         )}
@@ -267,25 +272,48 @@ export async function CardDetail({
       <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
         <InvoiceStrip cardId={id} year={year} month={month} marks={marks} />
 
-        <section className={panelClass}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-gray-500">
-              Fecha em {formatDateBR(closingISO)} · Vence em {formatDateBR(dueISO)}
+        <section
+          className="animate-fade-up relative overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_30px_65px_-30px_rgba(12,22,42,0.75)] ring-1 ring-white/10 sm:p-6"
+          style={{ backgroundImage: "linear-gradient(130deg, #111d35 0%, #162b4d 48%, #0b4f5c 100%)" }}
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[#169ff0]/35 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-[#10c47c]/25 blur-3xl"
+          />
+          <div className="relative">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-sky-100/75">
+                Fecha em {formatDateBR(closingISO)} · Vence em {formatDateBR(dueISO)}
+              </p>
+              <span className={`rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur ${BADGE[status.tone]}`}>
+                {status.label}
+              </span>
+            </div>
+
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-sky-100/65">
+              Total da fatura
             </p>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${BADGE[status.tone]}`}>
-              {status.label}
-            </span>
-          </div>
+            <p className="mt-0.5 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+              {formatBRL(total)}
+            </p>
 
-          <p className="mt-4 text-xs font-medium text-gray-500">Total da fatura</p>
-          <p className="text-3xl font-bold tracking-tight tabular-nums">{formatBRL(total)}</p>
-
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-            <div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${paidPercent}%` }} />
-          </div>
-          <div className="mt-2 flex justify-between text-sm">
-            <span className="text-green-600 dark:text-green-400">Pago {formatBRL(paid)}</span>
-            <span className="font-semibold">Restante {formatBRL(remaining)}</span>
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/12">
+              <div
+                className="h-full rounded-full bg-linear-to-r from-[#7cc9ff] to-[#27cd8a] transition-all"
+                style={{ width: `${paidPercent}%` }}
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-2 font-semibold text-emerald-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                Pago {formatBRL(paid)}
+              </span>
+              <span className="font-semibold text-white">Restante {formatBRL(remaining)}</span>
+            </div>
           </div>
         </section>
 
@@ -306,8 +334,8 @@ export async function CardDetail({
 
         {composition.length > 0 && (
           <section className={panelClass}>
-            <h2 className="font-semibold">Para onde foi a fatura</h2>
-            <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+            <h2 className="text-sm font-bold tracking-tight">Para onde foi a fatura</h2>
+            <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-brand-950/[0.06] dark:bg-white/[0.08]">
               {composition.map((c) => (
                 <div
                   key={c.name}
@@ -320,36 +348,50 @@ export async function CardDetail({
               {composition.slice(0, 5).map((c) => (
                 <li key={c.name} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-                  <span className="font-medium">{c.name}</span>
-                  <span className="text-gray-500">{((c.cents / compositionTotal) * 100).toFixed(0)}%</span>
+                  <span className="font-semibold text-slate-700 dark:text-gray-200">{c.name}</span>
+                  <span className="text-slate-500 dark:text-gray-400">
+                    {((c.cents / compositionTotal) * 100).toFixed(0)}%
+                  </span>
                 </li>
               ))}
-              {composition.length > 5 && <li className="text-gray-500">+{composition.length - 5} categorias</li>}
+              {composition.length > 5 && (
+                <li className="text-slate-500 dark:text-gray-400">+{composition.length - 5} categorias</li>
+              )}
             </ul>
           </section>
         )}
 
         {/* Extrato por dia */}
         <section>
-          <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Compras da fatura</h2>
+          <h2 className="flex items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-gray-400">
+            Compras da fatura
+            {items.length > 0 && (
+              <span className="rounded-full bg-brand-500/10 px-2 py-0.5 text-[10px] font-bold tracking-normal text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                {items.length}
+              </span>
+            )}
+          </h2>
           {items.length === 0 ? (
-            <p className="mt-2 rounded-3xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-gray-700">
+            <p className="mt-2 rounded-[1.75rem] border border-dashed border-brand-950/15 bg-white/70 p-6 text-center text-sm text-slate-500 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.35)] backdrop-blur-xl dark:border-white/15 dark:bg-gray-900/60 dark:text-gray-400">
               Nenhuma compra nesta fatura.
             </p>
           ) : (
             <div className="mt-2 space-y-4">
               {days.map((d) => (
                 <div key={d.date}>
-                  <p className="flex items-center justify-between px-2 pb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <p className="flex items-center justify-between px-2 pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-gray-400">
                     <span>{dayLabel(d.date, today)}</span>
                     <span className="normal-case tabular-nums">−{formatBRL(d.cents / 100)}</span>
                   </p>
-                  <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+                  <ul className="divide-y divide-brand-950/[0.05] overflow-hidden rounded-[1.5rem] border border-brand-950/[0.06] bg-white/85 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.45)] backdrop-blur-xl dark:divide-white/[0.05] dark:border-white/[0.07] dark:bg-gray-900/80">
                     {d.items.map((t) => {
                       const Icon = categoryIcon(t.category?.name ?? "");
                       const color = t.category?.color ?? "#94a3b8";
                       return (
-                        <li key={t.id} className="relative flex items-center gap-3 py-3 pl-4 pr-2">
+                        <li
+                          key={t.id}
+                          className="relative flex items-center gap-3 py-3 pl-4 pr-2 transition hover:bg-brand-50/50 dark:hover:bg-white/[0.04]"
+                        >
                           <span
                             aria-hidden
                             className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full"
@@ -362,17 +404,19 @@ export async function CardDetail({
                             <Icon className="h-5 w-5" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">
+                            <p className="truncate font-semibold">
                               {t.description}
                               {t.installments_count && t.installments_count > 1 && (
-                                <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                                <span className="ml-2 rounded bg-brand-500/10 px-1.5 py-0.5 text-xs font-normal text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                                   {t.installment_number}/{t.installments_count}
                                 </span>
                               )}
                             </p>
-                            <p className="truncate text-xs text-gray-500">{t.category?.name ?? "Sem categoria"}</p>
+                            <p className="truncate text-xs text-slate-500 dark:text-gray-400">
+                              {t.category?.name ?? "Sem categoria"}
+                            </p>
                           </div>
-                          <span className="shrink-0 font-semibold tabular-nums text-red-600 dark:text-red-400">
+                          <span className="shrink-0 text-sm font-bold tabular-nums text-rose-600 dark:text-rose-400 sm:text-base">
                             −{formatBRL(Number(t.amount))}
                           </span>
                           {t.purchase_group_id ? (
@@ -380,7 +424,7 @@ export async function CardDetail({
                               <Link
                                 href={`/cartoes/compra/${t.purchase_group_id}/editar`}
                                 aria-label={`Editar ${t.description}`}
-                                className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                                className="rounded-lg p-2 text-slate-400 transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-white/[0.06] dark:hover:text-brand-300"
                               >
                                 <Pencil className="h-4 w-4" />
                               </Link>
@@ -403,20 +447,22 @@ export async function CardDetail({
 
         {payments.length > 0 && (
           <section>
-            <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Pagamentos</h2>
-            <ul className="mt-2 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-gray-400">
+              Pagamentos
+            </h2>
+            <ul className="mt-2 divide-y divide-brand-950/[0.05] overflow-hidden rounded-[1.5rem] border border-brand-950/[0.06] bg-white/85 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.45)] backdrop-blur-xl dark:divide-white/[0.05] dark:border-white/[0.07] dark:bg-gray-900/80">
               {payments.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
                     <Check className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">Pagamento</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-semibold">Pagamento</p>
+                    <p className="text-xs text-slate-500 dark:text-gray-400">
                       {formatDateBR(p.transaction_date)} • {p.account?.name ?? "Conta"}
                     </p>
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums text-green-600 dark:text-green-400">
+                  <span className="shrink-0 text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-base">
                     {formatBRL(Number(p.amount))}
                   </span>
                   <DeleteTransactionButton id={p.id} />

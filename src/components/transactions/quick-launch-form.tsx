@@ -18,7 +18,7 @@ import {
     StickyNote,
     Tag,
     type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { createLaunch, type ActionState } from "@/app/(dashboard)/lancamentos/actions";
 import { BankMark } from "@/components/ui/bank-mark";
 import { categoryIcon } from "@/lib/finance/category-icons";
@@ -63,7 +63,7 @@ const TYPES: Record<
     expense: {
         label: "Despesa",
         icon: ArrowDownRight,
-        tab: "bg-linear-to-br from-rose-500 to-red-600 text-white shadow-[0_10px_20px_-10px_rgba(225,29,72,0.7)]",
+        tab: "bg-linear-to-br from-rose-500 to-rose-600 text-white shadow-[0_10px_20px_-10px_rgba(244,63,94,0.65)]",
         amountCard:
             "border-rose-100 bg-linear-to-br from-rose-50 via-white to-white dark:border-rose-950/50 dark:from-rose-950/25 dark:via-gray-900 dark:to-gray-900",
         amount: "text-rose-600 dark:text-rose-400",
@@ -72,7 +72,7 @@ const TYPES: Record<
     income: {
         label: "Receita",
         icon: ArrowUpRight,
-        tab: "bg-linear-to-br from-emerald-500 to-green-600 text-white shadow-[0_10px_20px_-10px_rgba(5,150,105,0.65)]",
+        tab: "bg-linear-to-br from-emerald-400 to-emerald-600 text-white shadow-[0_10px_20px_-10px_rgba(16,196,124,0.65)]",
         amountCard:
             "border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-white dark:border-emerald-950/50 dark:from-emerald-950/25 dark:via-gray-900 dark:to-gray-900",
         amount: "text-emerald-600 dark:text-emerald-400",
@@ -81,19 +81,19 @@ const TYPES: Record<
     transfer: {
         label: "Transferência",
         icon: ArrowLeftRight,
-        tab: "bg-linear-to-br from-slate-700 to-slate-900 text-white shadow-[0_10px_20px_-10px_rgba(15,23,42,0.6)]",
+        tab: "bg-linear-to-br from-slate-700 to-navy-950 text-white shadow-[0_10px_20px_-10px_rgba(15,23,42,0.6)]",
         amountCard:
-            "border-slate-200 bg-linear-to-br from-slate-50 via-white to-white dark:border-gray-700 dark:from-gray-800/60 dark:via-gray-900 dark:to-gray-900",
+            "border-slate-200 bg-linear-to-br from-slate-50 via-white to-white dark:border-white/10 dark:from-white/[0.06] dark:via-gray-900 dark:to-gray-900",
         amount: "text-slate-800 dark:text-gray-100",
         amountLabel: "Valor da transferência",
     },
     card: {
         label: "Cartão",
         icon: CreditCard,
-        tab: "bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-[0_10px_20px_-10px_rgba(79,70,229,0.7)]",
+        tab: "bg-linear-to-br from-brand-400 to-brand-600 text-white shadow-[0_10px_20px_-10px_rgba(22,159,240,0.7)]",
         amountCard:
-            "border-indigo-100 bg-linear-to-br from-indigo-50 via-white to-white dark:border-indigo-950/50 dark:from-indigo-950/25 dark:via-gray-900 dark:to-gray-900",
-        amount: "text-indigo-600 dark:text-indigo-400",
+            "border-brand-100 bg-linear-to-br from-brand-50 via-white to-white dark:border-brand-950/50 dark:from-brand-950/30 dark:via-gray-900 dark:to-gray-900",
+        amount: "text-brand-600 dark:text-brand-400",
         amountLabel: "Valor total da compra",
     },
 };
@@ -119,8 +119,8 @@ function Chip({
             onClick={onClick}
             aria-pressed={selected}
             className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition active:scale-95 ${selected
-                ? "border-emerald-600 bg-emerald-600 text-white shadow-[0_8px_18px_-10px_rgba(5,150,105,0.85)]"
-                : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-900 dark:hover:bg-gray-800"
+                ? "border-brand-600 bg-brand-600 text-white shadow-[0_8px_18px_-10px_rgba(11,134,212,0.85)]"
+                : "border-brand-950/[0.08] bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:border-brand-700 dark:hover:bg-white/[0.06]"
                 }`}
         >
             {children}
@@ -140,7 +140,7 @@ function Section({
     return (
         <section className="mt-5 min-w-0">
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">
-                {Icon && <Icon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
+                {Icon && <Icon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />}
                 {label}
             </p>
             {children}
@@ -252,7 +252,7 @@ function LaunchFormInner({
 
             <div className={`${panelClass} min-w-0`}>
                 {/* Tipo */}
-                <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100/80 p-1.5 dark:bg-gray-800/70">
+                <div className="grid grid-cols-4 gap-1 rounded-2xl border border-brand-950/[0.04] bg-slate-100/80 p-1.5 dark:border-white/[0.05] dark:bg-white/[0.04]">
                     {TAB_ORDER.map((value) => {
                         const opt = TYPES[value];
                         const Icon = opt.icon;
@@ -265,7 +265,7 @@ function LaunchFormInner({
                                 aria-pressed={active}
                                 className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10.5px] font-semibold leading-tight tracking-tight transition-all active:scale-[0.98] sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-xs ${active
                                     ? opt.tab
-                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                                    : "text-slate-500 hover:bg-white/70 hover:text-brand-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-brand-300"
                                     }`}
                             >
                                 <Icon className="h-4 w-4 shrink-0" strokeWidth={2.3} />
@@ -348,7 +348,7 @@ function LaunchFormInner({
                             value={date}
                             onChange={(e) => e.target.value && setDate(e.target.value)}
                             aria-label="Outra data"
-                            className="min-h-10 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                            className="min-h-10 rounded-full border border-brand-950/[0.08] bg-white px-3.5 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"
                         />
                     </div>
                 </Section>
@@ -448,7 +448,7 @@ function LaunchFormInner({
                                 type="button"
                                 onClick={() => setInstallments((n) => Math.max(1, n - 1))}
                                 aria-label="Menos uma parcela"
-                                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-950/[0.08] bg-white text-slate-600 shadow-sm transition hover:bg-brand-50/50 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.08]"
                             >
                                 <Minus className="h-4 w-4" />
                             </button>
@@ -459,13 +459,13 @@ function LaunchFormInner({
                                 type="button"
                                 onClick={() => setInstallments((n) => Math.min(48, n + 1))}
                                 aria-label="Mais uma parcela"
-                                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-950/[0.08] bg-white text-slate-600 shadow-sm transition hover:bg-brand-50/50 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.08]"
                             >
                                 <Plus className="h-4 w-4" />
                             </button>
                         </div>
                         {invoiceInfo && (
-                            <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-gray-950/50 dark:text-gray-400">
+                            <p className="mt-3 rounded-xl bg-brand-50/60 px-3 py-2 text-xs text-slate-500 dark:bg-white/[0.04] dark:text-gray-400">
                                 {invoiceInfo}
                             </p>
                         )}
@@ -480,7 +480,7 @@ function LaunchFormInner({
                                 Nenhuma categoria.{" "}
                                 <Link
                                     href="/categorias"
-                                    className="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400"
+                                    className="font-semibold text-brand-600 underline-offset-2 hover:underline dark:text-brand-400"
                                 >
                                     Criar categorias
                                 </Link>
@@ -497,12 +497,12 @@ function LaunchFormInner({
                                             onClick={() => setCategoryId(selected ? "" : c.id)}
                                             aria-pressed={selected}
                                             className={`relative flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center text-[11px] font-medium transition active:scale-95 sm:p-3 sm:text-xs ${selected
-                                                ? "border-emerald-500 bg-emerald-50/80 shadow-[0_10px_22px_-16px_rgba(5,150,105,0.7)] dark:border-emerald-500/70 dark:bg-emerald-950/35"
-                                                : "border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50/30 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900 dark:hover:bg-gray-800/60"
+                                                ? "border-brand-500 bg-brand-50/80 shadow-[0_10px_22px_-16px_rgba(11,134,212,0.7)] dark:border-brand-400/70 dark:bg-brand-950/35"
+                                                : "border-brand-950/[0.07] bg-white hover:border-brand-200 hover:bg-brand-50/30 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-brand-800 dark:hover:bg-white/[0.06]"
                                                 }`}
                                         >
                                             {selected && (
-                                                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
+                                                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand-500 text-white shadow-sm">
                                                     <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
                                                 </span>
                                             )}
@@ -522,15 +522,15 @@ function LaunchFormInner({
                 )}
 
                 {/* Mais detalhes */}
-                <details className="group mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/60 dark:border-gray-800 dark:bg-gray-950/40">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:text-emerald-700 dark:text-gray-300 dark:hover:text-emerald-400 [&::-webkit-details-marker]:hidden">
+                <details className="group mt-5 rounded-2xl border border-brand-950/[0.06] bg-slate-50/60 dark:border-white/[0.07] dark:bg-white/[0.03]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:text-brand-700 dark:text-gray-300 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">
                         <span className="flex items-center gap-2">
-                            <StickyNote className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            <StickyNote className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                             Mais detalhes
                         </span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
                     </summary>
-                    <div className="space-y-3.5 border-t border-slate-200/70 px-4 pb-4 pt-4 dark:border-gray-800">
+                    <div className="space-y-3.5 border-t border-brand-950/[0.06] px-4 pb-4 pt-4 dark:border-white/[0.06]">
                         {!isCard && (
                             <div>
                                 <label htmlFor="launch-payment" className={labelClass}>
@@ -570,7 +570,7 @@ function LaunchFormInner({
                                     name="paid"
                                     checked={paid}
                                     onChange={(e) => setPaid(e.target.checked)}
-                                    className="h-4 w-4 accent-emerald-600"
+                                    className="h-4 w-4 accent-brand-600"
                                 />
                                 Já foi {type === "income" ? "recebido" : isTransfer ? "realizado" : "pago"}
                             </label>
@@ -585,14 +585,14 @@ function LaunchFormInner({
                 )}
 
                 {/* Barra de salvar (gruda no rodapé durante a rolagem) */}
-                <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mt-5 flex gap-2 rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-[0_18px_40px_-22px_rgba(6,78,59,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/90">
+                <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mt-5 flex gap-2 rounded-[1.35rem] border border-brand-950/[0.06] bg-white/90 p-2 shadow-[0_18px_40px_-22px_rgba(15,50,95,0.5)] backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/90">
                     <button
                         type="submit"
                         disabled={!canSave || pending}
                         onClick={() => {
                             intentRef.current = "close";
                         }}
-                        className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-[0_12px_25px_-14px_rgba(5,150,105,0.9)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+                        className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(11,134,212,0.9)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
                     >
                         {pending ? "Salvando..." : isCard ? "Salvar compra" : "Salvar"}
                     </button>
@@ -602,7 +602,7 @@ function LaunchFormInner({
                         onClick={() => {
                             intentRef.current = "again";
                         }}
-                        className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                        className="shrink-0 rounded-xl border border-brand-950/[0.08] bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-brand-50/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200 dark:hover:bg-white/[0.08]"
                     >
                         Salvar e novo
                     </button>

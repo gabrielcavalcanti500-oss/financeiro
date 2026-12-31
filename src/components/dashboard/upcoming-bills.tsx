@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowRight, CalendarClock } from "lucide-react";
+import { ArrowRight, CalendarClock } from "@/components/ui/icons";
 import { BillRow, type Bill } from "@/components/bills/bill-row";
 import { todayISO } from "@/lib/finance/dates";
 import { ensureRecurring } from "@/lib/finance/recurring";
@@ -38,7 +38,7 @@ export async function UpcomingBills() {
         <section className={`${panelClass} min-w-0 animate-fade-up px-0 sm:px-0`}>
             <div className="flex items-center justify-between gap-2 px-4 sm:px-5">
                 <h2 className="flex min-w-0 items-center gap-2.5 text-base font-semibold">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                         <CalendarClock className="h-[1.15rem] w-[1.15rem]" />
                     </span>
                     <span className="truncate">Próximos vencimentos</span>

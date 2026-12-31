@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
-import { APP_DESCRIPTION, APP_NAME, APP_SHORT_NAME, THEME_COLOR, THEME_COLOR_DARK } from "@/lib/brand"; import "./globals.css";
+import { APP_DESCRIPTION, APP_NAME, APP_SHORT_NAME, THEME_COLOR, THEME_COLOR_DARK } from "@/lib/brand";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -32,22 +34,26 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover", // usa a tela inteira (a barra inferior já respeita a área segura)
+  viewportFit: "cover",
 };
 
-// Roda antes de pintar a página: aplica o tema salvo (ou o do aparelho).
-const THEME_SCRIPT = `(function(){function s(){try{var t=localStorage.getItem("theme");var d=t==="dark"||((t===null||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var c=d?"#030712":"#f9fafb";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)});}catch(e){}}s();document.addEventListener("DOMContentLoaded",s);})();`;
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Aplica o tema salvo antes da primeira pintura, sem piscar no modo escuro. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||((t===null||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();",
+          }}
+        />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className="min-h-full">
         {children}
         <ServiceWorkerRegister />
       </body>

@@ -1,4 +1,4 @@
-import { Banknote, Landmark, PiggyBank, Smartphone, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, Landmark, PiggyBank, Smartphone, Wallet, type LucideIcon } from "@/components/ui/icons";
 import { bankStyle } from "./bank-style";
 
 type Style = { icon: LucideIcon; bubble: string; solid: string; color: string };
@@ -12,7 +12,7 @@ const STYLES: Record<string, Style> = {
     },
     cash: {
         icon: Banknote,
-        bubble: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400",
+        bubble: "bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400",
         solid: "bg-teal-500 text-white",
         color: "#22c55e",
     },

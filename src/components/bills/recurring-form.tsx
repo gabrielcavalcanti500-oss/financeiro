@@ -9,7 +9,7 @@ import {
     Landmark,
     LoaderCircle,
     type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { createRecurring, type ActionState } from "@/app/(dashboard)/a-pagar/actions";
 import { maskMoneyInput } from "@/lib/finance/money";
 import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
@@ -104,7 +104,7 @@ export function RecurringForm({
                             label: "Receita",
                             icon: ArrowUpRight,
                             active:
-                                "bg-linear-to-br from-emerald-500 to-green-600 text-white shadow-[0_10px_20px_-10px_rgba(5,150,105,0.65)]",
+                                "bg-linear-to-br from-emerald-500 to-brand-600 text-white shadow-[0_10px_20px_-10px_rgba(5,150,105,0.65)]",
                         },
                     ]}
                 />

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 
 type Props = {
@@ -11,13 +11,13 @@ type Props = {
 
 const BUBBLE = {
   neutral: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-  income: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400",
+  income: "bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400",
   expense: "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400",
 };
 
 const VALUE = {
   neutral: "",
-  income: "text-green-700 dark:text-green-400",
+  income: "text-brand-700 dark:text-brand-400",
   expense: "text-red-600 dark:text-red-400",
 };
 

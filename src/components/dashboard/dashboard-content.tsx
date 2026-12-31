@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowDownRight, ArrowUpRight, ChartColumnIncreasing, MoonStar, Sun, Sunrise } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChartColumnIncreasing, MoonStar, Sun, Sunrise } from "@/components/ui/icons";
 import { CategoryDonut, type DonutDatum } from "@/components/charts/category-donut";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import {
@@ -194,7 +194,7 @@ export async function DashboardContent() {
       <header className="animate-fade-up flex items-center gap-4 pb-1 md:pr-56">
         <span
           aria-hidden
-          className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-emerald-400 via-emerald-500 to-teal-600 text-white shadow-[0_14px_30px_-12px_rgba(5,150,105,0.7)] ring-1 ring-white/40 sm:h-16 sm:w-16"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[1.35rem] bg-linear-to-br from-brand-500 via-brand-500 to-emerald-500 text-white shadow-[0_16px_32px_-14px_rgba(22,159,240,0.8)] ring-1 ring-white/50 sm:h-16 sm:w-16"
         >
           <span className="pointer-events-none absolute -right-3 -top-3 h-8 w-8 rounded-full bg-white/25 blur-md" />
           <GreetingIcon className="relative h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.9} />
@@ -263,7 +263,7 @@ export async function DashboardContent() {
 
             <section className={`${panelClass} min-w-0 animate-fade-up`}>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                   <ChartColumnIncreasing className="h-[1.15rem] w-[1.15rem]" />
                 </span>
                 <h2 className="text-base font-semibold">

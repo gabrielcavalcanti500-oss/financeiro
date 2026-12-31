@@ -20,7 +20,7 @@ export async function SidebarUser() {
             href="/configuracoes"
             className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
         >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-green-500 to-emerald-700 text-sm font-bold text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-emerald-700 text-sm font-bold text-white">
                 {initial}
             </span>
             <span className="min-w-0">

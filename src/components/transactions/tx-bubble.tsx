@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CreditCard } from "lucide-react";
+import { ArrowLeftRight, CreditCard } from "@/components/ui/icons";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import type { TxRow } from "./tx-model";
 
@@ -23,6 +23,7 @@ export function TxBubble({ t, size = "md" }: { t: TxRow; size?: "sm" | "md" }) {
             className={`flex ${box} shrink-0 items-center justify-center rounded-full`}
             style={{ backgroundColor: `${color}26`, color }}
         >
+            {/* eslint-disable-next-line react-hooks/static-components */}
             <Icon className="h-5 w-5" />
         </span>
     );

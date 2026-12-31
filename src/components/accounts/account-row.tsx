@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Archive, ArchiveRestore, Check, CreditCard, Pencil, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, CreditCard, Pencil, Trash2, X } from "@/components/ui/icons";
 import {
   deleteAccount,
   setAccountArchived,
@@ -169,7 +169,7 @@ export function AccountRow({ id, name, type, initialBalance, balance, archived, 
             <button
               onClick={save}
               disabled={pending}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
             >
               <Check className="h-4 w-4" />
               {pending ? "Salvando..." : "Salvar"}
@@ -225,7 +225,7 @@ export function AccountRow({ id, name, type, initialBalance, balance, archived, 
                 key={card.id}
                 href={`/cartoes/${card.id}`}
                 title={`Abrir o cartão ${card.name}`}
-                className="inline-flex max-w-full items-center gap-1 rounded-full border border-green-200/70 bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700 transition hover:bg-green-100 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400 dark:hover:bg-green-950"
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-200/70 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 transition hover:bg-brand-100 dark:border-brand-900 dark:bg-brand-950/50 dark:text-brand-400 dark:hover:bg-brand-950"
               >
                 <CreditCard className="h-3 w-3 shrink-0" />
                 <span className="truncate">{card.name}</span>

@@ -20,16 +20,16 @@ export type TxRow = {
 export type DayGroup = { date: string; items: TxRow[] };
 
 export const AMOUNT_STYLE = {
-    income: { color: "text-green-600 dark:text-green-400", sign: "+" },
-    expense: { color: "text-red-600 dark:text-red-400", sign: "−" },
-    transfer: { color: "text-gray-500", sign: "" },
-    card_payment: { color: "text-gray-500", sign: "−" },
+    income: { color: "text-emerald-600 dark:text-emerald-400", sign: "+" },
+    expense: { color: "text-rose-600 dark:text-rose-400", sign: "−" },
+    transfer: { color: "text-slate-500 dark:text-gray-400", sign: "" },
+    card_payment: { color: "text-slate-500 dark:text-gray-400", sign: "−" },
 } as const;
 
 /** Cor da faixa lateral de cada tipo. */
 export const RAIL: Record<TxRow["type"], string> = {
-    income: "#22c55e",
-    expense: "#ef4444",
+    income: "#10c47c",
+    expense: "#f43f5e",
     transfer: "#94a3b8",
     card_payment: "#64748b",
 };

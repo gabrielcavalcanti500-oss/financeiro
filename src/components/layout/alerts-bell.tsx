@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Bell } from "lucide-react";
+import { Bell } from "@/components/ui/icons";
 import { addDaysISO, invoiceDueISO, todayISO } from "@/lib/finance/dates";
 import { sumMoney } from "@/lib/finance/money";
 import { createClient } from "@/lib/supabase/server";
@@ -66,12 +66,12 @@ export async function AlertsBell() {
             href="/a-pagar"
             aria-label={label}
             title={label}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-white/70 active:scale-95 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/70 text-slate-700 shadow-sm backdrop-blur transition hover:bg-white active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-300 dark:hover:bg-white/10"
         >
-            <Bell className="h-5.5 w-5.5" strokeWidth={2} />
+            <Bell className="h-5 w-5" strokeWidth={2} />
             {count > 0 && (
                 <span
-                    className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#eef8f4] dark:ring-gray-950 ${overdue > 0 ? "bg-red-500" : "bg-amber-400"
+                    className={`absolute right-2 top-2 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-navy-950 ${overdue > 0 ? "bg-red-500" : "bg-amber-400"
                         }`}
                 />
             )}

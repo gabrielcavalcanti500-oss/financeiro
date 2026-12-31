@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/ui/icons";
 import { monthLabel, shiftMonth } from "@/lib/finance/dates";
 
 export function MonthNav({ year, month }: { year: number; month: number }) {

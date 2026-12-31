@@ -22,7 +22,7 @@ export function Variation({
   const up = change > 0;
   const good = up === goodWhenUp;
   return (
-    <p className={`mt-1 text-xs font-medium ${good ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+    <p className={`mt-1 text-xs font-medium ${good ? "text-brand-600 dark:text-brand-400" : "text-red-600 dark:text-red-400"}`}>
       {up ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% vs {periodLabel}
     </p>
   );

@@ -32,7 +32,7 @@ export async function EditCardPurchaseContent({
     if (rowsRes.error || cardsRes.error || categoriesRes.error) {
         console.error("editar compra:", rowsRes.error ?? cardsRes.error ?? categoriesRes.error);
         return (
-            <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
                 Não foi possível carregar a compra.
             </p>
         );

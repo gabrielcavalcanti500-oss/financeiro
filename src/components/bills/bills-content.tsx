@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/server";
 import { invoiceDueISO, todayISO } from "@/lib/finance/dates";
 import { sumMoney } from "@/lib/finance/money";

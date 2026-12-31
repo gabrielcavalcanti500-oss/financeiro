@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Copy } from "lucide-react";
+import { Copy } from "@/components/ui/icons";
 import { copyPreviousMonth } from "@/app/(dashboard)/orcamentos/actions";
 
 export function CopyBudgetsButton({ year, month }: { year: number; month: number }) {

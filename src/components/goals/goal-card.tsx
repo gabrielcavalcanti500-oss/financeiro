@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Target, Trash2 } from "lucide-react";
+import { Check, Target, Trash2 } from "@/components/ui/icons";
 import { addGoalContribution, deleteGoal } from "@/app/(dashboard)/metas/actions";
 import { formatBRL } from "@/lib/finance/money";
 
@@ -57,12 +57,12 @@ export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue
 
     return (
         <li
-            className={`animate-fade-up rounded-3xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${done ? "border-green-500/60" : "border-gray-200/80 dark:border-gray-800"
+            className={`animate-fade-up rounded-3xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${done ? "border-brand-500/60" : "border-gray-200/80 dark:border-gray-800"
                 }`}
         >
             <div className="flex items-start gap-3">
                 <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${done ? "bg-green-600 text-white" : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${done ? "bg-brand-600 text-white" : "bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400"
                         }`}
                 >
                     {done ? <Check className="h-5 w-5" /> : <Target className="h-5 w-5" />}
@@ -95,7 +95,7 @@ export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue
 
             <div className="mt-2 h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                 <div
-                    className={`h-full rounded-full transition-all ${done ? "bg-green-600" : "bg-green-500"}`}
+                    className={`h-full rounded-full transition-all ${done ? "bg-brand-600" : "bg-brand-500"}`}
                     style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
                 />
             </div>
@@ -123,12 +123,12 @@ export function GoalCard({ id, name, target, saved, deadlineLabel, hint, overdue
                     inputMode="decimal"
                     placeholder="Valor"
                     aria-label={`Valor para ${name}`}
-                    className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
+                    className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20 dark:border-gray-700 dark:bg-gray-950"
                 />
                 <button
                     onClick={() => submit("deposit")}
                     disabled={pending || amount === ""}
-                    className="rounded-xl bg-green-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-95 disabled:opacity-50"
+                    className="rounded-xl bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95 disabled:opacity-50"
                 >
                     Guardar
                 </button>

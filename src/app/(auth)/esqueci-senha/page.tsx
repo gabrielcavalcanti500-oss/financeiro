@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { MailCheck } from "lucide-react";
+import { MailCheck } from "@/components/ui/icons";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -62,7 +62,7 @@ function ForgotForm() {
         return (
             <AuthShell title="Verifique seu e-mail">
                 <div className="text-center">
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-brand-400/25 to-brand-500/10 text-brand-700 dark:from-brand-500/20 dark:to-brand-600/10 dark:text-brand-300">
                         <MailCheck className="h-6 w-6" />
                     </span>
                     <p className="mt-4 text-sm text-gray-500">
@@ -71,7 +71,7 @@ function ForgotForm() {
                     </p>
                     <Link
                         href="/login"
-                        className="mt-5 inline-block w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                        className="mt-5 inline-block w-full rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 shadow-[0_16px_30px_-16px_rgba(11,134,212,0.85)] text-sm font-bold text-white transition hover:brightness-105"
                     >
                         Voltar para o login
                     </Link>
@@ -85,7 +85,7 @@ function ForgotForm() {
             title="Esqueci minha senha"
             subtitle="Digite seu e-mail e enviaremos um link para criar uma nova senha."
             footer={
-                <Link href="/login" className="font-semibold text-green-600 hover:underline">
+                <Link href="/login" className="font-semibold text-brand-600 hover:underline">
                     Voltar para o login
                 </Link>
             }
@@ -114,7 +114,7 @@ function ForgotForm() {
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.99] disabled:opacity-60"
+                    className="w-full rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 shadow-[0_16px_30px_-16px_rgba(11,134,212,0.85)] text-sm font-bold text-white transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
                 >
                     {isSubmitting ? "Enviando..." : "Enviar link"}
                 </button>

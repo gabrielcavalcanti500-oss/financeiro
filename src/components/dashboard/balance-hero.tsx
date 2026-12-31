@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp } from "@/components/ui/icons";
 import { formatBRL } from "@/lib/finance/money";
 
 export function BalanceHero({ balance, result }: { balance: number; result: number }) {
@@ -6,12 +6,12 @@ export function BalanceHero({ balance, result }: { balance: number; result: numb
   const Icon = positive ? TrendingUp : TrendingDown;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-green-600 via-green-600 to-emerald-700 p-5 text-white shadow-lg shadow-green-900/10 dark:from-green-700 dark:via-green-800 dark:to-gray-900">
+    <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-600 via-brand-600 to-emerald-700 p-5 text-white shadow-lg shadow-brand-900/10 dark:from-brand-700 dark:via-brand-800 dark:to-gray-900">
       {/* círculos decorativos, só enfeite */}
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
       <div aria-hidden className="pointer-events-none absolute -bottom-20 right-12 h-44 w-44 rounded-full bg-white/5" />
 
-      <p className="relative text-sm font-medium text-green-100">Saldo total</p>
+      <p className="relative text-sm font-medium text-brand-100">Saldo total</p>
       <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
         {formatBRL(balance)}
       </p>
@@ -22,7 +22,7 @@ export function BalanceHero({ balance, result }: { balance: number; result: numb
           {positive ? "+" : "−"}
           {formatBRL(Math.abs(result))}
         </span>
-        <span className="text-green-100">no mês</span>
+        <span className="text-brand-100">no mês</span>
       </div>
     </section>
   );

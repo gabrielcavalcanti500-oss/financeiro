@@ -5,7 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { currentYearMonth, monthLabel, shiftMonth } from "@/lib/finance/dates";
 
 export type ReportKind = "mensal" | "anual";
@@ -78,7 +78,7 @@ export function ReportNav({
         {!isCurrent && (
           <Link
             href={kind === "mensal" ? href("mensal", now.year, now.month) : href("anual", now.year, now.month)}
-            className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-green-600/10 px-3 py-2.5 text-xs font-semibold text-green-700 transition hover:bg-green-600/15 active:scale-95 dark:bg-green-500/15 dark:text-green-400"
+            className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-600/10 px-3 py-2.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-600/15 active:scale-95 dark:bg-brand-500/15 dark:text-brand-400"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {kind === "mensal" ? "Mês atual" : "Ano atual"}

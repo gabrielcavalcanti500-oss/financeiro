@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert } from "@/components/ui/icons";
 import { connection } from "next/server";
 import { todayISO } from "@/lib/finance/dates";
 import { moneyToCents, type StatementType } from "@/lib/finance/statement-import";

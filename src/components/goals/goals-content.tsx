@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Plus, Target } from "lucide-react";
+import { Plus, Target } from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { currentYearMonth, shortMonthLabel } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
@@ -79,11 +79,11 @@ export async function GoalsContent() {
 
     return (
         <div className="space-y-5">
-            <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-green-600 via-green-600 to-emerald-700 p-5 text-white shadow-lg shadow-green-900/10 dark:from-green-700 dark:via-green-800 dark:to-gray-900">
+            <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-600 via-brand-600 to-emerald-700 p-5 text-white shadow-lg shadow-brand-900/10 dark:from-brand-700 dark:via-brand-800 dark:to-gray-900">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
                 <div aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-40 w-40 rounded-full bg-white/5" />
 
-                <p className="relative text-sm font-medium text-green-100">Reservado em metas</p>
+                <p className="relative text-sm font-medium text-brand-100">Reservado em metas</p>
                 <p className="relative mt-1 text-3xl font-bold tracking-tight tabular-nums">{formatBRL(totalSaved)}</p>
 
                 <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-medium">
@@ -104,7 +104,7 @@ export async function GoalsContent() {
 
             {goals.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400">
                         <Target className="h-6 w-6" />
                     </span>
                     <p className="mt-3 font-semibold">Nenhuma meta ainda</p>

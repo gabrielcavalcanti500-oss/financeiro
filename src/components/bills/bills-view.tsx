@@ -16,7 +16,7 @@ import {
     Repeat,
     X,
     type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { setTransactionPaid } from "@/app/(dashboard)/a-pagar/actions";
 import { addDaysISO, daysBetweenISO, formatDateBR, shortMonthLabel } from "@/lib/finance/dates";
 import { dueText } from "@/lib/finance/due";
@@ -37,7 +37,7 @@ type Item = { date: string; bill?: Bill; invoice?: InvoiceItem };
 type Toast = { ids: string[]; mode: "paid" | "undone" };
 
 const LIST =
-    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
+    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(15,50,95,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
 
 function InvoiceRow({ inv, today }: { inv: InvoiceItem; today: string }) {
     const due = dueText(daysBetweenISO(today, inv.dueISO), "expense");
@@ -235,11 +235,11 @@ export function BillsView({
     return (
         <div className="space-y-5 sm:space-y-6">
             <section
-                className="relative overflow-hidden rounded-3xl p-5 text-white shadow-[0_24px_50px_-24px_rgba(4,50,41,0.55)] sm:p-7"
+                className="relative overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_30px_60px_-28px_rgba(15,50,95,0.7)] ring-1 ring-white/10 sm:p-7"
                 style={{
                     backgroundImage: hasOverdue
                         ? "linear-gradient(125deg, #4c0519 0%, #881337 48%, #be123c 100%)"
-                        : "linear-gradient(125deg, #032b24 0%, #053d30 45%, #0a6347 100%)",
+                        : "linear-gradient(125deg, #0c162a 0%, #123a5c 48%, #0b86d4 100%)",
                 }}
             >
                 <div aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
@@ -292,7 +292,7 @@ export function BillsView({
 
             {items.length === 0 ? (
                 <div className="animate-fade-up rounded-3xl border border-dashed border-emerald-300/70 bg-white/70 p-8 text-center backdrop-blur-sm dark:border-emerald-900/60 dark:bg-gray-900/70">
-                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-green-600 text-white shadow-[0_14px_28px_-14px_rgba(5,150,105,0.8)]">
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-brand-600 text-white shadow-[0_14px_28px_-14px_rgba(5,150,105,0.8)]">
                         <CalendarCheck className="h-7 w-7" />
                     </span>
                     <p className="mt-4 text-lg font-bold text-slate-900 dark:text-white">Tudo em dia por aqui</p>
@@ -301,7 +301,7 @@ export function BillsView({
                     </p>
                     <Link
                         href="/a-pagar/fixas"
-                        className="mt-5 inline-flex items-center gap-2 rounded-full bg-linear-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_12px_25px_-14px_rgba(5,150,105,0.9)] transition hover:brightness-105 active:scale-95"
+                        className="mt-5 inline-flex items-center gap-2 rounded-full bg-linear-to-r from-brand-600 to-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(11,134,212,0.9)] transition hover:brightness-105 active:scale-95"
                     >
                         <Repeat className="h-4 w-4" />
                         Cadastrar conta fixa
@@ -371,7 +371,7 @@ export function BillsView({
                         })}
 
                     {selecting && (
-                        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-slate-200/80 bg-white/95 p-2.5 shadow-[0_18px_40px_-22px_rgba(6,78,59,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/95 md:bottom-6">
+                        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-slate-200/80 bg-white/95 p-2.5 shadow-[0_18px_40px_-22px_rgba(15,50,95,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/95 md:bottom-6">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="min-w-0 px-1">
                                     <p className="text-sm font-bold text-slate-800 dark:text-gray-100">
@@ -412,7 +412,7 @@ export function BillsView({
 
             {toast && (
                 <div className="fixed inset-x-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md md:inset-x-auto md:bottom-6 md:right-6 md:mx-0">
-                    <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200/80 bg-white/95 p-2.5 pl-3.5 shadow-[0_20px_45px_-20px_rgba(6,78,59,0.5)] backdrop-blur-xl dark:border-emerald-900/60 dark:bg-gray-900/95">
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200/80 bg-white/95 p-2.5 pl-3.5 shadow-[0_20px_45px_-20px_rgba(15,50,95,0.5)] backdrop-blur-xl dark:border-emerald-900/60 dark:bg-gray-900/95">
                         <CircleCheck className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <p className="min-w-0 flex-1 text-sm font-semibold text-slate-800 dark:text-gray-100">
                             {toast.mode === "paid"

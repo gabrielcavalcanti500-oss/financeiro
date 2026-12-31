@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { LoaderCircle, Trash2 } from "lucide-react";
+import { LoaderCircle, Trash2 } from "@/components/ui/icons";
 import { deleteRecurring } from "@/app/(dashboard)/a-pagar/actions";
 
 export function DeleteRecurringButton({ id, name }: { id: string; name: string }) {

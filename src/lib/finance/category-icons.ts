@@ -23,7 +23,7 @@ import {
     Utensils,
     Zap,
     type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 const RULES: [string[], LucideIcon][] = [
     [["alimenta", "mercado", "restaurante", "comida", "lanche", "padaria"], Utensils],

@@ -100,7 +100,7 @@ export default function RedefinirSenhaPage() {
                 <p className="text-sm text-gray-500">Esse link não vale mais (já foi usado ou expirou). Peça um novo para continuar.</p>
                 <Link
                     href="/esqueci-senha"
-                    className="mt-5 inline-block w-full rounded-xl bg-green-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-green-700"
+                    className="mt-5 inline-block w-full rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 shadow-[0_16px_30px_-16px_rgba(11,134,212,0.85)] text-center text-sm font-bold text-white transition hover:brightness-105"
                 >
                     Pedir novo link
                 </Link>
@@ -136,7 +136,7 @@ export default function RedefinirSenhaPage() {
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.99] disabled:opacity-60"
+                    className="w-full rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 shadow-[0_16px_30px_-16px_rgba(11,134,212,0.85)] text-sm font-bold text-white transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
                 >
                     {isSubmitting ? "Salvando..." : "Salvar nova senha"}
                 </button>

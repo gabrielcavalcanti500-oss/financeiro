@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "@/components/ui/icons";
 import { NewLaunchContent } from "@/components/transactions/new-launch-content";
 
 export default function NovoLancamentoPage({
@@ -14,11 +14,11 @@ export default function NovoLancamentoPage({
                 <Link
                     href="/lancamentos"
                     aria-label="Voltar para lançamentos"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-600 shadow-[0_10px_28px_-18px_rgba(6,78,59,0.45)] backdrop-blur transition hover:bg-white hover:text-emerald-700 active:scale-95 dark:border-gray-800 dark:bg-gray-900/90 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-emerald-400"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-950/[0.06] bg-white/85 text-slate-600 shadow-[0_18px_40px_-28px_rgba(15,50,95,0.55)] backdrop-blur-xl transition hover:bg-white hover:text-brand-700 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.08] dark:hover:text-brand-300"
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </Link>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-green-600 text-white shadow-[0_12px_25px_-12px_rgba(5,150,105,0.75)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-500 to-emerald-500 text-white shadow-[0_12px_25px_-12px_rgba(11,134,212,0.75)]">
                     <Plus className="h-5 w-5" strokeWidth={2.5} />
                 </span>
                 <div className="min-w-0">
@@ -33,7 +33,7 @@ export default function NovoLancamentoPage({
 
             <Suspense
                 fallback={
-                    <div className="h-[34rem] animate-pulse rounded-3xl border border-gray-200/60 bg-white/70 dark:border-gray-800 dark:bg-gray-900" />
+                    <div className="h-[34rem] animate-pulse rounded-[1.75rem] border border-brand-950/[0.06] bg-white/70 dark:border-white/[0.07] dark:bg-gray-900/60" />
                 }
             >
                 <NewLaunchContent searchParams={searchParams} />

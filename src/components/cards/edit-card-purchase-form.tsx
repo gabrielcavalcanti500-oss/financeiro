@@ -3,14 +3,11 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import type { ActionState } from "@/app/(dashboard)/cartoes/actions";
+import { inputClass, labelClass, panelClass, primaryButton } from "@/lib/ui/form-styles";
 
 type Option = { id: string; name: string };
 
 const initialState: ActionState = {};
-
-const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950";
-const labelClass = "text-sm font-medium text-gray-700 dark:text-gray-300";
 
 export function EditCardPurchaseForm({
     action,
@@ -36,19 +33,28 @@ export function EditCardPurchaseForm({
     const [state, formAction, pending] = useActionState(action, initialState);
 
     return (
-        <form
-            action={formAction}
-            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
-        >
+        <form action={formAction} className={`${panelClass} mx-auto w-full max-w-xl`}>
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                     <label className={labelClass}>Descrição</label>
-                    <input name="description" required maxLength={100} defaultValue={initial.description} className={inputClass} />
+                    <input
+                        name="description"
+                        required
+                        maxLength={100}
+                        defaultValue={initial.description}
+                        className={inputClass}
+                    />
                 </div>
 
                 <div>
                     <label className={labelClass}>Valor total</label>
-                    <input name="total" required inputMode="decimal" defaultValue={initial.total} className={inputClass} />
+                    <input
+                        name="total"
+                        required
+                        inputMode="decimal"
+                        defaultValue={initial.total}
+                        className={inputClass}
+                    />
                 </div>
 
                 <div>
@@ -98,25 +104,28 @@ export function EditCardPurchaseForm({
                 </div>
             </div>
 
-            <p className="mt-4 text-xs text-gray-500">
+            <p className="mt-4 rounded-xl bg-brand-50/70 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-white/[0.04] dark:text-gray-400">
                 Ao mudar valor, parcelas, data ou cartão, as parcelas são recalculadas e a compra pode ir para outra
                 fatura. Isso é permitido desde que o pagamento já registrado em uma fatura não fique maior que o novo
                 total dela.
             </p>
 
-            {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
+            {state.error && (
+                <p className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+                    {state.error}
+                </p>
+            )}
 
-            <div className="mt-4 flex items-center gap-3">
-                <button
-                    type="submit"
-                    disabled={pending}
-                    className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
+            <div className="mt-5 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
+                <Link
+                    href={cancelHref}
+                    className="inline-flex items-center justify-center rounded-2xl border border-brand-950/[0.08] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-brand-50/50 active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200 dark:hover:bg-white/[0.08]"
                 >
-                    {pending ? "Salvando..." : "Salvar alterações"}
-                </button>
-                <Link href={cancelHref} className="text-sm font-medium text-gray-500 hover:underline">
                     Cancelar
                 </Link>
+                <button type="submit" disabled={pending} className={primaryButton}>
+                    {pending ? "Salvando..." : "Salvar alterações"}
+                </button>
             </div>
         </form>
     );

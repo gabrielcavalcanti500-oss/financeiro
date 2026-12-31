@@ -26,7 +26,7 @@ import {
     Sparkles,
     Upload,
     X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { createRecurring } from "@/app/(dashboard)/a-pagar/actions";
 import { importStatement } from "@/app/(dashboard)/importar/actions";
 import { BankMark } from "@/components/ui/bank-mark";
@@ -136,7 +136,7 @@ type ImportSummary = {
 };
 
 const LIST =
-    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900/90";
+    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(15,50,95,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900/90";
 
 const ALERT =
     "flex items-start gap-2.5 rounded-2xl border border-rose-200/80 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300";
@@ -853,7 +853,7 @@ export function ImportView({
     if (result) {
         return (
             <div className="space-y-5 sm:space-y-6">
-                <section className="animate-fade-up overflow-hidden rounded-3xl border border-emerald-200/70 bg-white/95 p-6 text-center shadow-[0_24px_50px_-28px_rgba(6,78,59,0.45)] backdrop-blur-sm dark:border-emerald-900/60 dark:bg-gray-900/95 sm:p-8">
+                <section className="animate-fade-up overflow-hidden rounded-3xl border border-emerald-200/70 bg-white/95 p-6 text-center shadow-[0_24px_50px_-28px_rgba(15,50,95,0.45)] backdrop-blur-sm dark:border-emerald-900/60 dark:bg-gray-900/95 sm:p-8">
                     <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.8)]">
                         <CircleCheck className="h-8 w-8" />
                     </span>
@@ -948,7 +948,7 @@ export function ImportView({
     return (
         <div className="space-y-5 sm:space-y-6">
             {/* Envio do arquivo */}
-            <section className="animate-fade-up overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/90">
+            <section className="animate-fade-up overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(15,50,95,0.35)] backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/90">
                 <div className="relative overflow-hidden p-5 sm:p-6">
                     <div
                         aria-hidden
@@ -1242,7 +1242,7 @@ export function ImportView({
                                         ? "Cole aqui o conteúdo do arquivo da fatura..."
                                         : "Cole aqui o conteúdo do arquivo de extrato..."
                                 }
-                                className="mt-1.5 w-full resize-y rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-mono text-xs outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950"
+                                className="mt-1.5 w-full resize-y rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-mono text-xs outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 dark:border-gray-700 dark:bg-gray-950"
                             />
                             <button
                                 type="button"
@@ -1323,7 +1323,7 @@ export function ImportView({
             {parseInfo && rows.length > 0 && (
                 <>
                     {/* Resumo do extrato */}
-                    <section className="animate-fade-up rounded-3xl border border-gray-200/70 bg-white/90 p-5 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/90 sm:p-6">
+                    <section className="animate-fade-up rounded-3xl border border-gray-200/70 bg-white/90 p-5 shadow-[0_18px_45px_-28px_rgba(15,50,95,0.35)] backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/90 sm:p-6">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="flex min-w-0 items-start gap-3">
                                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-teal-600 text-white shadow-[0_12px_25px_-12px_rgba(5,150,105,0.75)]">
@@ -1636,7 +1636,7 @@ export function ImportView({
                     </section>
 
                     {/* Barra de ação */}
-                    <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-slate-200/80 bg-white/95 p-2.5 shadow-[0_18px_40px_-22px_rgba(6,78,59,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/95 md:bottom-6">
+                    <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-slate-200/80 bg-white/95 p-2.5 shadow-[0_18px_40px_-22px_rgba(15,50,95,0.55)] backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/95 md:bottom-6">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="min-w-0 flex-1 basis-44 px-1">
                                 <p className="text-sm font-bold text-slate-800 dark:text-gray-100">

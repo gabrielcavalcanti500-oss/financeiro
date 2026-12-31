@@ -1,10 +1,10 @@
 // Cor do cartão: sempre a mesma para o mesmo nome (na lista e na tela do cartão).
 export const CARD_GRADIENTS = [
-    "from-indigo-600 to-violet-700",
-    "from-emerald-600 to-teal-700",
-    "from-rose-500 to-orange-600",
-    "from-slate-700 to-gray-900",
-    "from-sky-600 to-blue-800",
+    "from-brand-400 via-brand-500 to-brand-700",
+    "from-indigo-500 to-violet-700",
+    "from-rose-500 to-orange-500",
+    "from-slate-700 to-slate-950",
+    "from-sky-500 to-blue-800",
 ];
 
 export function cardGradient(name: string): string {

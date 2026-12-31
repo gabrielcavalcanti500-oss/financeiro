@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CreditCard, Plus } from "lucide-react";
+import { ArrowRight, CreditCard, Plus } from "@/components/ui/icons";
 import { BankMark } from "@/components/ui/bank-mark";
 import { bankStyle, darken } from "@/lib/finance/bank-style";
 import { cardGradient } from "@/lib/finance/card-style";
@@ -31,7 +31,7 @@ function CardFace({ c }: { c: CardOverview }) {
         <Link
             href={href}
             style={style}
-            className={`relative block min-w-0 overflow-hidden rounded-2xl p-4 shadow-lg shadow-black/10 transition active:scale-[0.99] sm:p-5 ${bank ? "" : `bg-linear-to-br ${cardGradient(c.name)} text-white`
+            className={`relative block min-w-0 overflow-hidden rounded-[1.4rem] p-4 shadow-lg shadow-black/10 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] sm:p-5 ${bank ? "" : `bg-linear-to-br ${cardGradient(c.name)} text-white`
                 }`}
         >
             <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
@@ -106,7 +106,7 @@ export function CardsCarousel({ items }: { items: CardOverview[] }) {
         <section className={`${panelClass} min-w-0 animate-fade-up`}>
             <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2.5 text-base font-semibold">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                         <CreditCard className="h-[1.15rem] w-[1.15rem]" />
                     </span>
                     Meus cartões

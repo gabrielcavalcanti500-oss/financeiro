@@ -32,7 +32,7 @@ export function GoalForm({ currentMonth }: { currentMonth: string }) {
             </div>
 
             {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-            {state.success && <p className="mt-3 text-sm text-green-600">Meta criada!</p>}
+            {state.success && <p className="mt-3 text-sm text-brand-600">Meta criada!</p>}
 
             <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
                 {pending ? "Salvando..." : "Criar meta"}

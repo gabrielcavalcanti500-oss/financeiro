@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "@/components/ui/icons";
 
 type Theme = "system" | "light" | "dark";
 
@@ -16,7 +16,7 @@ function apply(theme: Theme) {
         theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.classList.toggle("dark", dark);
     // As barras do celular acompanham o tema escolhido.
-    const color = dark ? "#030712" : "#f9fafb";
+    const color = dark ? "#0a1120" : "#f4f8fd";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
 }
 
@@ -26,7 +26,11 @@ export function ThemeToggle() {
     useEffect(() => {
         try {
             const saved = localStorage.getItem("theme");
-            if (saved === "light" || saved === "dark") setTheme(saved);
+            if (saved === "light" || saved === "dark") {
+                apply(saved);
+                // eslint-disable-next-line react-hooks/set-state-in-effect
+                setTheme(saved);
+            }
         } catch {
             // sem acesso ao armazenamento: segue o sistema
         }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Check, ChevronRight, CreditCard, ListChecks, type LucideIcon } from "lucide-react";
+import { CalendarClock, Check, ChevronRight, CreditCard, ListChecks, type LucideIcon } from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import {
@@ -52,7 +52,7 @@ function Line({
         <div className={`flex items-center justify-between gap-3 py-2.5 ${strong ? "font-semibold" : "text-sm"}`}>
             <span className={strong ? "" : "text-gray-600 dark:text-gray-400"}>{label}</span>
             <span
-                className={`shrink-0 tabular-nums ${sign === "+" ? "text-green-600 dark:text-green-400" : sign === "−" ? "text-red-600 dark:text-red-400" : ""}`}
+                className={`shrink-0 tabular-nums ${sign === "+" ? "text-brand-600 dark:text-brand-400" : sign === "−" ? "text-red-600 dark:text-red-400" : ""}`}
             >
                 {sign}
                 {formatBRL(Math.abs(value))}
@@ -163,7 +163,7 @@ export async function MonthForecast({ year, month }: { year: number; month: numb
     return (
         <div className="space-y-4">
             <h2 className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                <CalendarClock className="h-4 w-4 text-green-600 dark:text-green-400" />
+                <CalendarClock className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 Previsão do mês
             </h2>
 
@@ -244,7 +244,7 @@ export async function MonthForecast({ year, month }: { year: number; month: numb
                                         </p>
                                     </div>
                                     <span
-                                        className={`shrink-0 font-semibold tabular-nums ${isIncome ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                                        className={`shrink-0 font-semibold tabular-nums ${isIncome ? "text-brand-600 dark:text-brand-400" : "text-red-600 dark:text-red-400"}`}
                                     >
                                         {isIncome ? "+" : "−"}
                                         {formatBRL(e.amount)}

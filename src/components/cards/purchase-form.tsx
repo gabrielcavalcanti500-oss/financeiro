@@ -67,8 +67,16 @@ export function PurchaseForm({
         </div>
       </div>
 
-      {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-      {state.success && <p className="mt-3 text-sm text-green-600">Compra salva!</p>}
+      {state.error && (
+        <p className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+          {state.error}
+        </p>
+      )}
+      {state.success && (
+        <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+          Compra salva!
+        </p>
+      )}
 
       <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
         {pending ? "Salvando..." : "Salvar compra"}

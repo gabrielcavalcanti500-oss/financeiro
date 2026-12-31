@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { PiggyBank } from "lucide-react";
+import { PiggyBank } from "@/components/ui/icons";
 import { currentYearMonth } from "@/lib/finance/dates";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
 import { createClient } from "@/lib/supabase/server";
@@ -64,7 +64,7 @@ export async function BudgetsContent({ searchParams }: { searchParams: SearchPar
         <section
           className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-black/10 ${exceeded
             ? "bg-linear-to-br from-red-600 to-rose-700"
-            : "bg-linear-to-br from-green-600 via-green-600 to-emerald-700 dark:from-green-700 dark:via-green-800 dark:to-gray-900"
+            : "bg-linear-to-br from-brand-600 via-brand-600 to-emerald-700 dark:from-brand-700 dark:via-brand-800 dark:to-gray-900"
             }`}
         >
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
@@ -87,7 +87,7 @@ export async function BudgetsContent({ searchParams }: { searchParams: SearchPar
         </section>
       ) : (
         <div className="rounded-3xl border border-dashed border-gray-300 p-6 text-center dark:border-gray-700">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400">
             <PiggyBank className="h-6 w-6" />
           </span>
           <p className="mt-3 font-semibold">Nenhum limite definido neste mês</p>

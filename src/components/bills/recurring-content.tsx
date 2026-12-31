@@ -8,7 +8,7 @@ import {
     Landmark,
     Plus,
     Repeat,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { currentYearMonth, shortMonthLabel } from "@/lib/finance/dates";
@@ -34,7 +34,7 @@ export type Rule = {
 };
 
 const LIST =
-    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(6,78,59,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
+    "divide-y divide-slate-100 overflow-hidden rounded-3xl border border-gray-200/70 bg-white/90 shadow-[0_18px_45px_-28px_rgba(15,50,95,0.35)] backdrop-blur-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900";
 
 function monthText(iso: string) {
     const [y, m] = iso.split("-").map(Number);
@@ -202,8 +202,8 @@ export function RecurringView({
         <div className="space-y-5 sm:space-y-6">
             {rules.length > 0 && (
                 <section
-                    className="relative overflow-hidden rounded-3xl p-5 text-white shadow-[0_24px_50px_-24px_rgba(4,50,41,0.55)] sm:p-7"
-                    style={{ backgroundImage: "linear-gradient(125deg, #032b24 0%, #053d30 45%, #0a6347 100%)" }}
+                    className="relative overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_30px_60px_-28px_rgba(15,50,95,0.7)] ring-1 ring-white/10 sm:p-7"
+                    style={{ backgroundImage: "linear-gradient(125deg, #0c162a 0%, #123a5c 48%, #0b86d4 100%)" }}
                 >
                     <div aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
                     <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
@@ -261,7 +261,7 @@ export function RecurringView({
 
             {rules.length === 0 ? (
                 <div className="animate-fade-up rounded-3xl border border-dashed border-emerald-300/70 bg-white/70 p-8 text-center backdrop-blur-sm dark:border-emerald-900/60 dark:bg-gray-900/70">
-                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-green-600 text-white shadow-[0_14px_28px_-14px_rgba(5,150,105,0.8)]">
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-brand-600 text-white shadow-[0_14px_28px_-14px_rgba(5,150,105,0.8)]">
                         <Repeat className="h-7 w-7" />
                     </span>
                     <p className="mt-4 text-lg font-bold text-slate-900 dark:text-white">Nenhuma conta fixa ainda</p>

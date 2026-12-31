@@ -1,4 +1,4 @@
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown, type LucideIcon } from "@/components/ui/icons";
 
 export function Collapsible({
     icon: Icon,
@@ -14,16 +14,16 @@ export function Collapsible({
     return (
         <details
             open={defaultOpen}
-            className="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            className="group overflow-hidden rounded-[1.75rem] border border-brand-950/[0.06] bg-white/85 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.45)] backdrop-blur-xl dark:border-white/[0.07] dark:bg-gray-900/80"
         >
             <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold [&::-webkit-details-marker]:hidden">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                     <Icon className="h-5 w-5" />
                 </span>
                 {title}
-                <ChevronDown className="ml-auto h-5 w-5 text-gray-400 transition group-open:rotate-180" />
+                <ChevronDown className="ml-auto h-5 w-5 text-slate-400 transition group-open:rotate-180" />
             </summary>
-            <div className="border-t border-gray-100 p-4 dark:border-gray-800 sm:p-5">{children}</div>
+            <div className="border-t border-brand-950/[0.06] p-4 dark:border-white/[0.06]">{children}</div>
         </details>
     );
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Repeat } from "lucide-react";
+import { ArrowLeft, Repeat } from "@/components/ui/icons";
 import { RecurringContent } from "@/components/bills/recurring-content";
 
 function RecurringSkeleton() {
@@ -23,7 +23,7 @@ export default function ContasFixasPage() {
                 <Link
                     href="/a-pagar"
                     aria-label="Voltar para A pagar"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-600 shadow-[0_10px_28px_-18px_rgba(6,78,59,0.45)] backdrop-blur transition hover:bg-white hover:text-emerald-700 active:scale-95 dark:border-gray-800 dark:bg-gray-900/90 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-emerald-400"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-600 shadow-[0_10px_28px_-18px_rgba(15,50,95,0.45)] backdrop-blur transition hover:bg-white hover:text-emerald-700 active:scale-95 dark:border-gray-800 dark:bg-gray-900/90 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-emerald-400"
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </Link>

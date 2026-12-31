@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { createAccount, type ActionState } from "@/app/(dashboard)/contas/actions";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/finance/labels";
 import { inputClass, labelClass, primaryButton } from "@/lib/ui/form-styles";
@@ -51,7 +51,7 @@ export function NewAccountForm() {
         </p>
       )}
       {state.success && (
-        <p className="mt-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950/60 dark:text-green-400">
+        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700 dark:bg-brand-950/60 dark:text-brand-400">
           Conta criada!
         </p>
       )}

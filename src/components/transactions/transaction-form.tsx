@@ -46,12 +46,12 @@ type Props = {
 const initialState: ActionState = {};
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-950";
+  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 dark:border-gray-700 dark:bg-gray-950";
 const labelClass = "text-sm font-medium text-gray-700 dark:text-gray-300";
 
 const TYPE_OPTIONS: { value: TxType; label: string; active: string }[] = [
   { value: "expense", label: "Despesa", active: "bg-red-600 text-white" },
-  { value: "income", label: "Receita", active: "bg-green-600 text-white" },
+  { value: "income", label: "Receita", active: "bg-brand-600 text-white" },
   { value: "transfer", label: "Transferência", active: "bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900" },
   { value: "card", label: "Cartão", active: "bg-indigo-600 text-white" },
 ];
@@ -297,7 +297,7 @@ export function TransactionForm({
             type="checkbox"
             name="paid"
             defaultChecked={initial?.paid ?? true}
-            className="h-4 w-4 accent-green-600"
+            className="h-4 w-4 accent-brand-600"
           />
           Já foi {type === "income" ? "recebido" : type === "transfer" ? "realizado" : "pago"}
         </label>
@@ -305,14 +305,14 @@ export function TransactionForm({
 
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
       {state.success && resetOnSuccess && (
-        <p className="mt-3 text-sm text-green-600">{isCard ? "Compra salva!" : "Lançamento salvo!"}</p>
+        <p className="mt-3 text-sm text-brand-600">{isCard ? "Compra salva!" : "Lançamento salvo!"}</p>
       )}
 
       <div className="mt-4 flex items-center gap-3">
         <button
           type="submit"
           disabled={pending || noCards}
-          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         >
           {pending ? "Salvando..." : isCard ? "Salvar compra" : submitLabel}
         </button>

@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Archive, Plus, Wallet } from "lucide-react";
+import { Archive, Plus, Wallet } from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { accountColor } from "@/lib/finance/account-style";
 import { formatBRL, sumMoney } from "@/lib/finance/money";
@@ -117,7 +117,7 @@ export async function AccountList() {
   return (
     <div className="space-y-5">
       {active.length > 0 && (
-        <section className="animate-fade-up min-w-0 rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-6">
+        <section className="animate-fade-up min-w-0 rounded-[1.75rem] border border-brand-950/[0.06] bg-linear-to-br from-white via-white to-brand-50/70 p-5 shadow-[0_24px_60px_-38px_rgba(15,50,95,0.45)] backdrop-blur-xl dark:border-white/[0.07] dark:from-gray-900/85 dark:via-gray-900/85 dark:to-brand-950/30 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Saldo total</p>
@@ -139,7 +139,7 @@ export async function AccountList() {
                 )}
               </p>
             </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-400 to-brand-600 text-white shadow-[0_12px_24px_-12px_rgba(22,159,240,0.85)]">
               <Wallet className="h-5 w-5" />
             </span>
           </div>
@@ -172,7 +172,7 @@ export async function AccountList() {
 
       {accounts.length === 0 && (
         <div className="rounded-3xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-brand-400 to-brand-600 text-white shadow-[0_12px_24px_-12px_rgba(22,159,240,0.85)]">
             <Wallet className="h-6 w-6" />
           </span>
           <p className="mt-3 font-semibold">Nenhuma conta ainda</p>

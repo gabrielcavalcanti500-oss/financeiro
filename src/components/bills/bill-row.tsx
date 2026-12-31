@@ -1,4 +1,4 @@
-import { Check, Repeat } from "lucide-react";
+import { Check, Repeat } from "@/components/ui/icons";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { daysBetweenISO, formatDateBR } from "@/lib/finance/dates";
 import { dueText, type DueTone } from "@/lib/finance/due";

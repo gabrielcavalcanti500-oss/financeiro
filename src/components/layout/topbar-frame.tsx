@@ -15,8 +15,8 @@ export function TopbarFrame({ brand, right }: { brand: React.ReactNode; right: R
     <header
       className={
         isDashboard
-          ? "sticky top-0 z-10 bg-[#eef8f4]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:bg-gray-950/85 md:absolute md:inset-x-0 md:top-0 md:z-20 md:bg-transparent md:pt-9 md:backdrop-blur-none"
-          : "sticky top-0 z-10 bg-[#eef8f4]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:bg-gray-950/85"
+          ? "sticky top-0 z-10 border-b border-navy-900/[0.05] bg-[#f4f8fd]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-white/5 dark:bg-[#0a1120]/85 md:absolute md:inset-x-0 md:top-0 md:z-20 md:border-0 md:bg-transparent md:pt-9 md:backdrop-blur-none"
+          : "sticky top-0 z-10 border-b border-navy-900/[0.05] bg-[#f4f8fd]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-white/5 dark:bg-[#0a1120]/85"
       }
     >
       <div className="mx-auto flex h-14 max-w-[90rem] items-center justify-between px-4 md:h-12 md:justify-end md:px-8">

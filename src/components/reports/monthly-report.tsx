@@ -5,7 +5,7 @@ import {
   ChevronRight,
   TrendingDown,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { ExpensesDonut, type DonutItem } from "@/components/charts/expenses-donut";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import { SummaryCard } from "@/components/dashboard/summary-card";

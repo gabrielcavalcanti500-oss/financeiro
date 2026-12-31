@@ -44,7 +44,7 @@ export default function LoginPage() {
       footer={
         <>
           Não tem conta?{" "}
-          <Link href="/cadastro" className="font-semibold text-green-600 hover:underline">
+          <Link href="/cadastro" className="font-semibold text-brand-600 hover:underline">
             Cadastre-se
           </Link>
         </>
@@ -71,7 +71,7 @@ export default function LoginPage() {
         />
 
         <div className="-mt-2 text-right">
-          <Link href="/esqueci-senha" className="text-xs font-medium text-green-600 hover:underline">
+          <Link href="/esqueci-senha" className="text-xs font-medium text-brand-600 hover:underline">
             Esqueci minha senha
           </Link>
         </div>
@@ -83,7 +83,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.99] disabled:opacity-60"
+          className="w-full rounded-2xl bg-linear-to-r from-brand-600 to-emerald-600 px-4 py-3 shadow-[0_16px_30px_-16px_rgba(11,134,212,0.85)] text-sm font-bold text-white transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
         >
           {isSubmitting ? "Entrando..." : "Entrar"}
         </button>

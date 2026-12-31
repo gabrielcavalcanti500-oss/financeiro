@@ -39,7 +39,7 @@ export function NewCategoryForm() {
         {(
           [
             { value: "expense", label: "Despesa", active: "bg-red-600 text-white" },
-            { value: "income", label: "Receita", active: "bg-green-600 text-white" },
+            { value: "income", label: "Receita", active: "bg-brand-600 text-white" },
           ] as const
         ).map((o) => (
           <button
@@ -59,6 +59,7 @@ export function NewCategoryForm() {
           className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
           style={{ backgroundColor: `${color}26`, color }}
         >
+          {/* eslint-disable-next-line react-hooks/static-components */}
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -83,7 +84,7 @@ export function NewCategoryForm() {
       </div>
 
       {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-      {state.success && <p className="mt-3 text-sm text-green-600">Categoria criada!</p>}
+      {state.success && <p className="mt-3 text-sm text-brand-600">Categoria criada!</p>}
 
       <button type="submit" disabled={pending} className={`${primaryButton} mt-4`}>
         {pending ? "Salvando..." : "Criar categoria"}

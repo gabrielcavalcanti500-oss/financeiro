@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CreditCard } from "lucide-react";
+import { CreditCard } from "@/components/ui/icons";
 import { formatDateBR, shortMonthLabel } from "@/lib/finance/dates";
 import { formatBRL } from "@/lib/finance/money";
 
@@ -42,7 +42,7 @@ export function CardsOverview({ items }: { items: CardOverview[] }) {
         <section>
             <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">Cartões</h2>
-                <Link href="/cartoes" className="text-sm font-medium text-green-600 hover:underline">
+                <Link href="/cartoes" className="text-sm font-medium text-brand-600 hover:underline">
                     Ver todos
                 </Link>
             </div>
@@ -52,7 +52,7 @@ export function CardsOverview({ items }: { items: CardOverview[] }) {
                     const limitCents = Math.round(c.creditLimit * 100);
                     const usedCents = Math.round(c.used * 100);
                     const percent = limitCents > 0 ? (usedCents / limitCents) * 100 : 0;
-                    const barColor = percent > 100 ? "bg-red-500" : percent >= 80 ? "bg-amber-500" : "bg-green-500";
+                    const barColor = percent > 100 ? "bg-red-500" : percent >= 80 ? "bg-amber-500" : "bg-brand-500";
                     const inv = c.nextInvoice;
                     const due = inv ? dueInfo(inv.daysLeft) : null;
 
@@ -67,10 +67,10 @@ export function CardsOverview({ items }: { items: CardOverview[] }) {
                         >
                             <Link
                                 href={href}
-                                className="block rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:border-green-600/50 dark:border-gray-800 dark:bg-gray-900"
+                                className="block rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:border-brand-600/50 dark:border-gray-800 dark:bg-gray-900"
                             >
                                 <div className="flex items-center gap-3">
-                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400">
                                         <CreditCard className="h-5 w-5" />
                                     </span>
                                     <p className="min-w-0 flex-1 truncate font-semibold">{c.name}</p>

@@ -11,7 +11,7 @@ import {
   Target,
   Wallet,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 export type NavGroup = "Principal" | "Dinheiro" | "Planejamento" | "Análises" | "Conta";
 

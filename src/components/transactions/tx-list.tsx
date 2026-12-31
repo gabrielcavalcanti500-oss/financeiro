@@ -6,10 +6,10 @@ import { groupByDay, type TxRow } from "./tx-model";
 export function TxList({ items, today }: { items: TxRow[]; today: string }) {
     return (
         <>
-            <div className="lg:hidden">
+            <div className="xl:hidden">
                 <TxMobileList groups={groupByDay(items)} today={today} />
             </div>
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
                 <TxTable items={items} today={today} />
             </div>
         </>

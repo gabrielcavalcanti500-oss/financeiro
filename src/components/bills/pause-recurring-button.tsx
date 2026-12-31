@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { LoaderCircle, Pause, Play } from "lucide-react";
+import { LoaderCircle, Pause, Play } from "@/components/ui/icons";
 import { setRecurringActive } from "@/app/(dashboard)/a-pagar/actions";
 
 export function PauseRecurringButton({

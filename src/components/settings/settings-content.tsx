@@ -11,7 +11,7 @@ import {
     Target,
     UserRound,
     Wallet,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Collapsible } from "@/components/ui/collapsible";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
@@ -43,7 +43,7 @@ const SHORTCUTS = [
     label: "Metas",
     description: "Objetivos e quanto já guardou",
     icon: Target,
-    tint: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400",
+    tint: "bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400",
   },
   {
     href: "/relatorios",
@@ -92,9 +92,9 @@ export async function SettingsContent() {
       {/* Navegação rápida entre as seções (fica visível durante a rolagem) */}
       <nav
         aria-label="Seções dos ajustes"
-        className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 overflow-x-auto bg-[#eef8f4]/85 px-4 py-1.5 backdrop-blur-xl [scrollbar-width:none] dark:bg-gray-950/85 md:top-12 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 overflow-x-auto bg-[#f4f8fd]/85 px-4 py-1.5 backdrop-blur-xl [scrollbar-width:none] dark:bg-gray-950/85 md:top-12 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex w-max gap-1 rounded-full border border-gray-200/80 bg-white/90 p-1 shadow-sm dark:border-gray-800 dark:bg-gray-900/90">
+        <div className="flex w-max gap-1 rounded-full border border-brand-950/[0.06] bg-white/85 p-1 shadow-[0_10px_25px_-18px_rgba(15,50,95,0.5)] backdrop-blur dark:border-white/10 dark:bg-white/[0.05]">
           <a href="#perfil" className={SECTION_LINK}>
             <UserRound className="h-3.5 w-3.5" />
             Perfil
@@ -115,7 +115,7 @@ export async function SettingsContent() {
       </nav>
 
       <section id="perfil" className={`${panelClass} flex scroll-mt-32 items-center gap-3 md:scroll-mt-24`}>
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-green-500 to-emerald-700 text-lg font-bold text-white sm:h-14 sm:w-14 sm:text-xl">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-400 to-brand-600 text-lg font-bold text-white shadow-[0_12px_24px_-12px_rgba(22,159,240,0.85)] sm:h-14 sm:w-14 sm:text-xl">
           {initial}
         </span>
         <div className="min-w-0 flex-1">
@@ -136,9 +136,9 @@ export async function SettingsContent() {
             <li key={href}>
               <Link
                 href={href}
-                className="block h-full rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:shadow-md active:scale-[0.98] dark:border-gray-800 dark:bg-gray-900"
+                className="block h-full rounded-[1.5rem] border border-brand-950/[0.06] bg-white/85 p-4 shadow-[0_18px_45px_-32px_rgba(15,50,95,0.45)] backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_22px_50px_-30px_rgba(15,50,95,0.55)] active:scale-[0.98] dark:border-white/[0.07] dark:bg-gray-900/80 dark:hover:border-brand-700"
               >
-                <span className={`flex h-10 w-10 items-center justify-center rounded-full ${tint}`}>
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tint}`}>
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="mt-3 block font-semibold">{label}</span>

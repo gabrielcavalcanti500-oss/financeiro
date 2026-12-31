@@ -28,7 +28,7 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
   const exceeded = hasBudget && spentCents > budgetCents;
   const warning = hasBudget && !exceeded && percent >= 80;
 
-  const barColor = exceeded ? "bg-red-500" : warning ? "bg-amber-500" : "bg-green-500";
+  const barColor = exceeded ? "bg-red-500" : warning ? "bg-amber-500" : "bg-brand-500";
   const remainingCents = budgetCents - spentCents;
   const Icon = categoryIcon(name);
 
@@ -50,6 +50,7 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
           style={{ backgroundColor: `${color}26`, color }}
         >
+          {/* eslint-disable-next-line react-hooks/static-components */}
           <Icon className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
@@ -67,7 +68,7 @@ export function BudgetRow({ categoryId, name, color, year, month, budget, spent 
             inputMode="decimal"
             placeholder="Sem limite"
             aria-label={`Orçamento de ${name}`}
-            className="w-28 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-right text-sm outline-none transition focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-600/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950"
+            className="w-28 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-right text-sm outline-none transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950"
           />
         </div>
       </div>

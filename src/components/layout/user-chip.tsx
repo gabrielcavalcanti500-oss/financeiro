@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/server";
 
 export async function UserChip() {
@@ -16,9 +16,9 @@ export async function UserChip() {
     return (
         <Link
             href="/configuracoes"
-            className="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 py-1 pl-1 pr-1 shadow-[0_10px_28px_-16px_rgba(6,78,59,0.45)] transition hover:bg-white active:scale-95 md:pr-2.5 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800"
+            className="flex items-center gap-2 rounded-full border border-white/80 bg-white/85 py-1 pl-1 pr-1 shadow-[0_12px_30px_-18px_rgba(15,50,95,0.55)] backdrop-blur transition hover:bg-white active:scale-95 md:pr-2.5 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/10"
         >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-green-600 text-sm font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-emerald-500 text-sm font-bold text-white shadow-[0_6px_14px_-6px_rgba(22,159,240,0.8)]">
                 {initial}
             </span>
             {firstName && (

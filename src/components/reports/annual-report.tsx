@@ -5,7 +5,7 @@ import {
   TrendingDown,
   TrendingUp,
   Trophy,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { MonthlyBars, type MonthlyPoint } from "@/components/charts/monthly-bars";
 import { WealthArea, type WealthPoint } from "@/components/charts/wealth-area";
 import { SummaryCard } from "@/components/dashboard/summary-card";
@@ -90,7 +90,7 @@ export function AnnualReport({
     },
     {
       icon: TrendingUp,
-      bubble: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400",
+      bubble: "bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-400",
       label: "Média por mês",
       value: avgResult !== null ? formatBRL(avgResult) : "—",
       detail:
@@ -286,16 +286,16 @@ export function AnnualReport({
                 return (
                   <tr
                     key={r.month}
-                    className={`${future ? "text-gray-400" : ""} ${isCurrent ? "bg-green-50/50 dark:bg-green-950/20" : "transition hover:bg-gray-50 dark:hover:bg-gray-800/40"}`}
+                    className={`${future ? "text-gray-400" : ""} ${isCurrent ? "bg-brand-50/50 dark:bg-brand-950/20" : "transition hover:bg-gray-50 dark:hover:bg-gray-800/40"}`}
                   >
                     <td className="p-3">
                       <Link
                         href={`/relatorios?tipo=mensal&ano=${year}&mes=${r.month}`}
-                        className="inline-flex items-center gap-1.5 font-medium capitalize text-inherit transition hover:text-green-600 dark:hover:text-green-400"
+                        className="inline-flex items-center gap-1.5 font-medium capitalize text-inherit transition hover:text-brand-600 dark:hover:text-brand-400"
                       >
                         {shortMonthLabel(year, r.month)}
                         {isCurrent && (
-                          <span className="rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-700 dark:bg-green-950 dark:text-green-400">
+                          <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950 dark:text-brand-400">
                             atual
                           </span>
                         )}
@@ -309,7 +309,7 @@ export function AnnualReport({
                         : monthResult < 0
                           ? "text-red-600 dark:text-red-400"
                           : monthResult > 0
-                            ? "text-green-600 dark:text-green-400"
+                            ? "text-brand-600 dark:text-brand-400"
                             : "text-gray-500"
                         }`}
                     >
@@ -328,7 +328,7 @@ export function AnnualReport({
                 <td className="p-3 text-right tabular-nums">{formatBRL(totalIncome)}</td>
                 <td className="p-3 text-right tabular-nums">{formatBRL(totalExpense)}</td>
                 <td
-                  className={`p-3 text-right tabular-nums ${result < 0 ? "text-red-600 dark:text-red-400" : result > 0 ? "text-green-600 dark:text-green-400" : "text-gray-500"}`}
+                  className={`p-3 text-right tabular-nums ${result < 0 ? "text-red-600 dark:text-red-400" : result > 0 ? "text-brand-600 dark:text-brand-400" : "text-gray-500"}`}
                 >
                   {formatBRL(result)}
                 </td>

@@ -1,4 +1,4 @@
-import { DatabaseBackup, Download, FileJson, FileSpreadsheet, ShieldCheck } from "lucide-react";
+import { DatabaseBackup, Download, FileJson, FileSpreadsheet, ShieldCheck } from "@/components/ui/icons";
 import { panelClass } from "@/lib/ui/form-styles";
 
 const EXTRA_CSV = [

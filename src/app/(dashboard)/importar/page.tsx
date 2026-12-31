@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FileUp } from "lucide-react";
+import { FileUp } from "@/components/ui/icons";
 import { ImportContent } from "@/components/import/import-content";
 
 // Página privada e dinâmica (depende do login e do parâmetro ?cartao=): sem pré-geração no build.

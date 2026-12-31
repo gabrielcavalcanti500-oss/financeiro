@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Pencil, Trash2, X } from "@/components/ui/icons";
 import { deleteCategory, updateCategory } from "@/app/(dashboard)/categorias/actions";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { categoryIcon } from "@/lib/finance/category-icons";
@@ -66,6 +66,7 @@ export function CategoryRow({ id, name, color }: Props) {
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             style={{ backgroundColor: `${draftColor}26`, color: draftColor }}
           >
+            {/* eslint-disable-next-line react-hooks/static-components */}
             <EditIcon className="h-5 w-5" />
           </span>
           <input
@@ -87,7 +88,7 @@ export function CategoryRow({ id, name, color }: Props) {
           <button
             onClick={save}
             disabled={pending}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60 sm:flex-none"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 sm:flex-none"
           >
             <Check className="h-4 w-4" />
             {pending ? "Salvando..." : "Salvar"}
@@ -113,6 +114,7 @@ export function CategoryRow({ id, name, color }: Props) {
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
         style={{ backgroundColor: `${color}26`, color }}
       >
+        {/* eslint-disable-next-line react-hooks/static-components */}
         <Icon className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1 truncate font-medium">{name}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/icons";
 import { deleteCardPurchase } from "@/app/(dashboard)/cartoes/actions";
 
 export function DeletePurchaseButton({ groupId }: { groupId: string }) {

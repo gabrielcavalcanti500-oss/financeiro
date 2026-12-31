@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, CreditCard, ReceiptText } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CreditCard, ReceiptText } from "@/components/ui/icons";
 import { categoryIcon } from "@/lib/finance/category-icons";
 import { formatDateBR } from "@/lib/finance/dates";
 import { formatBRL } from "@/lib/finance/money";
@@ -51,7 +51,7 @@ export function RecentTransactions({ items }: { items: RecentTx[] }) {
     <section className={`${panelClass} min-w-0 animate-fade-up`}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2.5 text-base font-semibold">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
             <ReceiptText className="h-[1.15rem] w-[1.15rem]" />
           </span>
           Últimos lançamentos

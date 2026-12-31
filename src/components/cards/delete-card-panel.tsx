@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/icons";
 import { deleteCard } from "@/app/(dashboard)/cartoes/actions";
 
 export function DeleteCardPanel({ id, name }: { id: string; name: string }) {
@@ -29,12 +29,12 @@ export function DeleteCardPanel({ id, name }: { id: string; name: string }) {
             <button
                 onClick={handleClick}
                 disabled={pending}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:border-red-900 dark:hover:bg-red-950"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-white/70 px-4 py-3 text-sm font-semibold text-rose-600 backdrop-blur-xl transition hover:bg-rose-50 active:scale-[0.99] disabled:opacity-60 dark:border-rose-900/60 dark:bg-white/[0.03] dark:text-rose-400 dark:hover:bg-rose-950/30"
             >
                 <Trash2 className="h-4 w-4" />
                 {pending ? "Excluindo..." : "Excluir este cartão"}
             </button>
-            {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+            {error && <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
         </div>
     );
 }
